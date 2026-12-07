@@ -1,0 +1,58 @@
+{
+  "language": "Python + HTML/CSS/JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q lumengauge",
+  "workflow_checks": [
+    {
+      "workflow_id": "intake",
+      "command": "python3 -m lumengauge.verify_workflow intake"
+    },
+    {
+      "workflow_id": "budget",
+      "command": "python3 -m lumengauge.verify_workflow budget"
+    },
+    {
+      "workflow_id": "direction",
+      "command": "python3 -m lumengauge.verify_workflow direction"
+    },
+    {
+      "workflow_id": "pair",
+      "command": "python3 -m lumengauge.verify_workflow pair"
+    },
+    {
+      "workflow_id": "reconcile",
+      "command": "python3 -m lumengauge.verify_workflow reconcile"
+    },
+    {
+      "workflow_id": "qualification",
+      "command": "python3 -m lumengauge.verify_workflow qualification"
+    },
+    {
+      "workflow_id": "segments",
+      "command": "python3 -m lumengauge.verify_workflow segments"
+    },
+    {
+      "workflow_id": "trial",
+      "command": "python3 -m lumengauge.verify_workflow trial"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m lumengauge.verify_workflow compare"
+    },
+    {
+      "workflow_id": "receipt",
+      "command": "python3 -m lumengauge.verify_workflow receipt"
+    },
+    {
+      "workflow_id": "verify",
+      "command": "python3 -m lumengauge.verify_workflow verify"
+    }
+  ]
+}

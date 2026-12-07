@@ -1,0 +1,927 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "网络相关",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "泛Agent需求"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "方向功率与实测证据为损耗反推、部件组合、现场测量计划及独立交付合流提供真实输入",
+      "source_anchors": [
+        "lumengauge/budget.py",
+        "lumengauge/trial.py",
+        "lumengauge/pairing.py",
+        "lumengauge/receipt.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "全部约定的工作流验证通过，未核实达到困难级的真实故障",
+      "source_anchors": [
+        "lumengauge/verify_workflow.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "同一次汇总、演练及封存复算的索引和配置上下文可统一职责",
+      "source_anchors": [
+        "lumengauge/context.py",
+        "lumengauge/inspection.py",
+        "lumengauge/pairing.py",
+        "lumengauge/batch.py",
+        "lumengauge/trial.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "配对、演练证据失效和双向预算均有可观察结果可扩展",
+      "source_anchors": [
+        "lumengauge/pairing.py",
+        "lumengauge/trial.py",
+        "lumengauge/budget.py",
+        "lumengauge/qualification.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "仅 Python 标准库与原生浏览器接口，未约定迁移目标和兼容性要求",
+      "source_anchors": [
+        "lumengauge/server.py",
+        "lumengauge/storage.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "闭区间、上下双边和双向验收拥有可独立推导的有限整数模型",
+      "source_anchors": [
+        "lumengauge/intervals.py",
+        "lumengauge/margins.py",
+        "lumengauge/measurement.py",
+        "lumengauge/qualification.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "交接件独立复算和证据落差可形成可实际操作的验收复核指南",
+      "source_anchors": [
+        "lumengauge/receipt.py",
+        "lumengauge/batch.py",
+        "lumengauge/storage.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "当前证据交集和物理接收窗口对应不同信心及验收决策",
+      "source_anchors": [
+        "lumengauge/measurement.py",
+        "lumengauge/qualification.py",
+        "lumengauge/budget.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "unsupported",
+      "reason": "已知合成样例提供状态证据，暂无带未知真实根因的事件资料",
+      "source_anchors": [
+        "lumengauge/verify_workflow.py",
+        "lumengauge/inspection.py"
+      ]
+    },
+    "部署运维": {
+      "status": "unsupported",
+      "reason": "当前回环单机环境，无需远程设备接入或发布集群，尚未核实特定部署目标",
+      "source_anchors": [
+        "lumengauge/server.py",
+        "lumengauge/storage.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "supported",
+      "reason": "交接组合及现场读数可供独立加工、对照现场材料，当前优先选择代码能力与验证",
+      "source_anchors": [
+        "lumengauge/receipt.py",
+        "lumengauge/batch.py",
+        "lumengauge/pairing.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {},
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "portfolio",
+      "label": "验收清单",
+      "relations": [
+        "包含光模块、器件、光路及读数"
+      ],
+      "invariants": [
+        "内容寻址且不可变"
+      ]
+    },
+    {
+      "id": "optic",
+      "label": "光模块",
+      "relations": [
+        "方向发送及接收端"
+      ],
+      "invariants": [
+        "接收波长、窗口和储备各端独立"
+      ]
+    },
+    {
+      "id": "segment",
+      "label": "被动器件",
+      "relations": [
+        "多个光路的有序引用"
+      ],
+      "invariants": [
+        "每波长分方向损耗且非负"
+      ]
+    },
+    {
+      "id": "channel",
+      "label": "光路",
+      "relations": [
+        "双端模块和有序器件"
+      ],
+      "invariants": [
+        "引用存在且路径不重复器件"
+      ]
+    },
+    {
+      "id": "reading",
+      "label": "端点读数",
+      "relations": [
+        "归属配置、光路和现场组"
+      ],
+      "invariants": [
+        "同组配置端点刻度唯一"
+      ]
+    },
+    {
+      "id": "pair",
+      "label": "双端配对",
+      "relations": [
+        "选择两个端点读数"
+      ],
+      "invariants": [
+        "同组同配置且时差合格"
+      ]
+    },
+    {
+      "id": "budget",
+      "label": "方向预算",
+      "relations": [
+        "光模块与损耗谱"
+      ],
+      "invariants": [
+        "缺谱或波长不配不能生成功率"
+      ]
+    },
+    {
+      "id": "qualification",
+      "label": "验收结论",
+      "relations": [
+        "汇总预算和观测"
+      ],
+      "invariants": [
+        "只有双向 ready 及观测一致可通过"
+      ]
+    },
+    {
+      "id": "proposal",
+      "label": "替换演练",
+      "relations": [
+        "从原清单产生候选配置"
+      ],
+      "invariants": [
+        "源数据不变且旧观测不能自动继承"
+      ]
+    },
+    {
+      "id": "receipt",
+      "label": "交接件",
+      "relations": [
+        "清单参数和验收证据"
+      ],
+      "invariants": [
+        "摘要及独立复算一致"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "budget",
+      "states": [
+        "wavelength",
+        "unknown",
+        "outside",
+        "partial",
+        "thin",
+        "ready"
+      ],
+      "transitions": [
+        "unknown->ready",
+        "ready->partial",
+        "partial->outside",
+        "ready->thin",
+        "wavelength->ready",
+        "thin->ready"
+      ],
+      "invariants": [
+        "重新验算时取新配置的谱与窗口"
+      ]
+    },
+    {
+      "subject": "pair",
+      "states": [
+        "unpaired",
+        "paired"
+      ],
+      "transitions": [
+        "unpaired->paired",
+        "paired->unpaired"
+      ],
+      "invariants": [
+        "选择参数或配置改变才重新确定配对"
+      ]
+    },
+    {
+      "subject": "qualification",
+      "states": [
+        "review",
+        "accept",
+        "reject"
+      ],
+      "transitions": [
+        "review->accept",
+        "accept->review",
+        "accept->reject",
+        "reject->review"
+      ],
+      "invariants": [
+        "每次复核以同一输入的预算和观测判断"
+      ]
+    },
+    {
+      "subject": "proposal",
+      "states": [
+        "original",
+        "candidate"
+      ],
+      "transitions": [
+        "original->candidate"
+      ],
+      "invariants": [
+        "隔离的配置身份与受影响光路对应"
+      ]
+    },
+    {
+      "subject": "receipt",
+      "states": [
+        "issued",
+        "verified",
+        "rejected"
+      ],
+      "transitions": [
+        "issued->verified",
+        "issued->rejected"
+      ],
+      "invariants": [
+        "仅复算一致的结果写入接收实例"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "loss-inference",
+      "occupied_by": [
+        "contributions.loss_trace"
+      ],
+      "available": true
+    },
+    {
+      "family": "parts-choice",
+      "occupied_by": [
+        "trial.conduct"
+      ],
+      "available": true
+    },
+    {
+      "family": "field-plan",
+      "occupied_by": [
+        "pairing.select"
+      ],
+      "available": true
+    },
+    {
+      "family": "handoff-merge",
+      "occupied_by": [
+        "receipt.verify"
+      ],
+      "available": true
+    },
+    {
+      "family": "matched-sample",
+      "occupied_by": [
+        "pairing.select"
+      ],
+      "available": true
+    },
+    {
+      "family": "scope-evidence",
+      "occupied_by": [
+        "replacements.apply"
+      ],
+      "available": true
+    },
+    {
+      "family": "environment",
+      "occupied_by": [
+        "budget.calculate"
+      ],
+      "available": true
+    },
+    {
+      "family": "index-context",
+      "occupied_by": [
+        "context.Context"
+      ],
+      "available": true
+    },
+    {
+      "family": "evidence-oracle",
+      "occupied_by": [
+        "measurement.reconcile"
+      ],
+      "available": true
+    },
+    {
+      "family": "boundary-argument",
+      "occupied_by": [
+        "qualification.qualify"
+      ],
+      "available": true
+    },
+    {
+      "family": "archive-evidence",
+      "occupied_by": [
+        "receipt.issue"
+      ],
+      "available": true
+    },
+    {
+      "family": "direction-profiles",
+      "occupied_by": [
+        "segments.profile"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "loss-inference",
+      "anchor": "contributions.loss_trace",
+      "entry": "方向损耗界归集后",
+      "distinct_outcome": "待测被动器件损耗界反推",
+      "mechanism": "loss-inference"
+    },
+    {
+      "id": "parts-choice",
+      "anchor": "trial.conduct",
+      "entry": "候选配置重算前",
+      "distinct_outcome": "多个候选器件组合的双向窗口验算",
+      "mechanism": "parts-choice"
+    },
+    {
+      "id": "field-plan",
+      "anchor": "pairing.select",
+      "entry": "同组测量选择前",
+      "distinct_outcome": "根据仪器时段和双端条件安排可完整复核的现场计划",
+      "mechanism": "field-plan"
+    },
+    {
+      "id": "handoff-merge",
+      "anchor": "receipt.verify",
+      "entry": "独立交接复算后",
+      "distinct_outcome": "跨现场组的同配置读数合并及验收",
+      "mechanism": "handoff-merge"
+    },
+    {
+      "id": "matched-sample",
+      "anchor": "pairing.select",
+      "entry": "当前时差配对后",
+      "distinct_outcome": "读数质量与目标波长约束下的配对",
+      "mechanism": "matched-sample"
+    },
+    {
+      "id": "scope-evidence",
+      "anchor": "replacements.apply",
+      "entry": "演练配置生成后",
+      "distinct_outcome": "按接收方向证明原观测仍可用于候选",
+      "mechanism": "scope-evidence"
+    },
+    {
+      "id": "environment",
+      "anchor": "budget.calculate",
+      "entry": "汇集方向损耗前",
+      "distinct_outcome": "共同环境约束下的多场景功率区间",
+      "mechanism": "environment"
+    },
+    {
+      "id": "index-context",
+      "anchor": "context.Context",
+      "entry": "读清单构建索引",
+      "distinct_outcome": "复核计算共享确定的上下文",
+      "mechanism": "index-context"
+    },
+    {
+      "id": "evidence-oracle",
+      "anchor": "measurement.reconcile",
+      "entry": "误差区间判定时",
+      "distinct_outcome": "独立区间证据验证方法",
+      "mechanism": "evidence-oracle"
+    },
+    {
+      "id": "boundary-argument",
+      "anchor": "qualification.qualify",
+      "entry": "验收状态汇总后",
+      "distinct_outcome": "不同观测一致性规则对验收的影响",
+      "mechanism": "boundary-argument"
+    },
+    {
+      "id": "archive-evidence",
+      "anchor": "receipt.issue",
+      "entry": "封存验收前",
+      "distinct_outcome": "独立交付判断及完整材料解释",
+      "mechanism": "archive-evidence"
+    },
+    {
+      "id": "direction-profiles",
+      "anchor": "segments.profile",
+      "entry": "选器件损耗谱时",
+      "distinct_outcome": "方向边界的谱适用性及观测关联",
+      "mechanism": "direction-profiles"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "intake",
+      "description": "核验光模块、损耗谱、光路和读数的引用的约束影响规范化及内容寻址后写入的有效性",
+      "observable_failure": "未知器件拒绝导入且无新记录"
+    },
+    {
+      "workflow_id": "budget",
+      "description": "从发射端与接收端取允许区间的约束影响按方向损耗范围计算功率和余量的有效性",
+      "observable_failure": "西路预测部分超界"
+    },
+    {
+      "workflow_id": "direction",
+      "description": "交换端点并反向遍历器件的约束影响按发射波长选择谱并核对接收波长的有效性",
+      "observable_failure": "波长不一致时保留未决预算"
+    },
+    {
+      "workflow_id": "pair",
+      "description": "按配置、时刻与组归集端点的约束影响选择符合时间差的最新完整组对的有效性",
+      "observable_failure": "缩小时差导致缺有效配对"
+    },
+    {
+      "workflow_id": "reconcile",
+      "description": "将接收端读数扩展为测量误差区间的约束影响核对接收窗口及方向预测的有效性",
+      "observable_failure": "西路出现冲突证据"
+    },
+    {
+      "workflow_id": "qualification",
+      "description": "独立计算每条光路双向预算与观测的约束影响以验收规则分组汇总的有效性",
+      "observable_failure": "时差收严后原通过转待复核"
+    },
+    {
+      "workflow_id": "segments",
+      "description": "选择有方向的光路器件顺序的约束影响归集每段及累计损耗界的有效性",
+      "observable_failure": "缺谱时累计损耗未知"
+    },
+    {
+      "workflow_id": "trial",
+      "description": "生成独立配置并选择所有引用器件的光路的约束影响按新配置重算并保留原清单的有效性",
+      "observable_failure": "相同替换参数拒绝演练"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "分别验算两个配置的方向结果的约束影响计算边界变化及读数失效的有效性",
+      "observable_failure": "候选配置不继承原现场读数"
+    },
+    {
+      "workflow_id": "receipt",
+      "description": "汇总清单当前验收并包含参数的约束影响计算摘要并持久化完整交接的有效性",
+      "observable_failure": "无效复核参数无法封存"
+    },
+    {
+      "workflow_id": "verify",
+      "description": "读取完整清单和观察参数并核对摘要的约束影响重算后逐项比较再收存的有效性",
+      "observable_failure": "重新计算摘要但结果伪造仍被拒绝"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "loss-inference",
+      "task_type": "功能开发",
+      "capability_family": "loss-inference",
+      "subject": "缺谱器件",
+      "state": "多光路反推",
+      "invariant": "不相交约束必须拒绝，不偷换已声明的谱",
+      "observable": "各波长方向可行损耗界及证据",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "segments",
+        "reconcile"
+      ],
+      "source_anchors": [
+        "lumengauge/contributions.py",
+        "lumengauge/budget.py",
+        "lumengauge/measurement.py",
+        "lumengauge/pairing.py",
+        "lumengauge/segments.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/contributions.py",
+          "lumengauge/budget.py",
+          "lumengauge/measurement.py",
+          "lumengauge/pairing.py",
+          "lumengauge/segments.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "loss-inference"
+    },
+    {
+      "id": "parts-choice",
+      "task_type": "功能开发",
+      "capability_family": "parts-choice",
+      "subject": "共用器件组合",
+      "state": "候选配置选择",
+      "invariant": "同一实体的选择应同时应用于所有引用光路",
+      "observable": "费用受限且满足双向窗口的最优配置或不可行证据",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "trial",
+        "compare"
+      ],
+      "source_anchors": [
+        "lumengauge/replacements.py",
+        "lumengauge/trial.py",
+        "lumengauge/budget.py",
+        "lumengauge/margins.py",
+        "lumengauge/qualification.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/replacements.py",
+          "lumengauge/trial.py",
+          "lumengauge/budget.py",
+          "lumengauge/margins.py",
+          "lumengauge/qualification.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "parts-choice"
+    },
+    {
+      "id": "field-plan",
+      "task_type": "功能开发",
+      "capability_family": "field-plan",
+      "subject": "测量仪器及端点",
+      "state": "规划现场测量时段",
+      "invariant": "双端须属于同一测量组并满足窗口及准确度",
+      "observable": "带时间波长和读取端的完整现场采样方案",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "pair",
+        "reconcile"
+      ],
+      "source_anchors": [
+        "lumengauge/pairing.py",
+        "lumengauge/evidence.py",
+        "lumengauge/budget.py",
+        "lumengauge/qualification.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/pairing.py",
+          "lumengauge/evidence.py",
+          "lumengauge/budget.py",
+          "lumengauge/qualification.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "field-plan"
+    },
+    {
+      "id": "handoff-merge",
+      "task_type": "功能开发",
+      "capability_family": "handoff-merge",
+      "subject": "独立交接",
+      "state": "分端测量证据合流",
+      "invariant": "同一配置下的读数冲突须留证且不得任意覆盖",
+      "observable": "可复算合流结果或冲突到光路",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "verify",
+        "qualification"
+      ],
+      "source_anchors": [
+        "lumengauge/receipt.py",
+        "lumengauge/portfolio.py",
+        "lumengauge/pairing.py",
+        "lumengauge/identity.py",
+        "lumengauge/batch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/receipt.py",
+          "lumengauge/portfolio.py",
+          "lumengauge/pairing.py",
+          "lumengauge/identity.py",
+          "lumengauge/batch.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "handoff-merge"
+    },
+    {
+      "id": "matched-sample",
+      "task_type": "功能优化",
+      "capability_family": "matched-sample",
+      "subject": "读数组",
+      "state": "选取合格读数",
+      "invariant": "默认顺序兼容并考虑两端波长与新鲜期",
+      "observable": "选择读数及落选证据",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "pair",
+        "reconcile"
+      ],
+      "source_anchors": [
+        "lumengauge/pairing.py",
+        "lumengauge/measurement.py",
+        "lumengauge/inspection.py",
+        "lumengauge/qualification.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/pairing.py",
+          "lumengauge/measurement.py",
+          "lumengauge/inspection.py",
+          "lumengauge/qualification.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "scope-evidence",
+      "task_type": "功能优化",
+      "capability_family": "scope-evidence",
+      "subject": "演练方向",
+      "state": "读数继承范围",
+      "invariant": "受改动影响的方向必须补测，独立方向可审查继承",
+      "observable": "共用器件替换的逐方向继承结论及复核状态",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "trial",
+        "compare"
+      ],
+      "source_anchors": [
+        "lumengauge/replacements.py",
+        "lumengauge/trial.py",
+        "lumengauge/delta.py",
+        "lumengauge/budget.py",
+        "lumengauge/evidence.py",
+        "lumengauge/qualification.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/replacements.py",
+          "lumengauge/trial.py",
+          "lumengauge/delta.py",
+          "lumengauge/budget.py",
+          "lumengauge/evidence.py",
+          "lumengauge/qualification.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "environment",
+      "task_type": "功能优化",
+      "capability_family": "environment",
+      "subject": "光路环境",
+      "state": "环境场景联合验算",
+      "invariant": "同一场景的端点与器件参数必须一致，缺值留未决",
+      "observable": "最不利场景及双向验收",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "budget",
+        "direction",
+        "qualification"
+      ],
+      "source_anchors": [
+        "lumengauge/budget.py",
+        "lumengauge/contributions.py",
+        "lumengauge/margins.py",
+        "lumengauge/directions.py",
+        "lumengauge/batch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/budget.py",
+          "lumengauge/contributions.py",
+          "lumengauge/margins.py",
+          "lumengauge/directions.py",
+          "lumengauge/batch.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "index-context",
+      "task_type": "代码重构",
+      "capability_family": "index-context",
+      "subject": "规范清单计算上下文",
+      "state": "复核及验收调用",
+      "invariant": "单次清单索引复用与确定性输出",
+      "observable": "服务、批次及复算共享不可变输入视图",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "qualification",
+        "verify",
+        "compare"
+      ],
+      "source_anchors": [
+        "lumengauge/context.py",
+        "lumengauge/pairing.py",
+        "lumengauge/inspection.py",
+        "lumengauge/batch.py",
+        "lumengauge/trial.py",
+        "lumengauge/receipt.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/context.py",
+          "lumengauge/pairing.py",
+          "lumengauge/inspection.py",
+          "lumengauge/batch.py",
+          "lumengauge/trial.py",
+          "lumengauge/receipt.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "evidence-oracle",
+      "task_type": "质量保障",
+      "capability_family": "evidence-oracle",
+      "subject": "方向接收区间",
+      "state": "独立可枚举判定",
+      "invariant": "上下侧储备、实测不确定性及双端拒绝优先级分别核对",
+      "observable": "独立断言和故障反例",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "budget",
+        "reconcile",
+        "qualification"
+      ],
+      "source_anchors": [
+        "lumengauge/intervals.py",
+        "lumengauge/budget.py",
+        "lumengauge/margins.py",
+        "lumengauge/measurement.py",
+        "lumengauge/qualification.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/intervals.py",
+          "lumengauge/budget.py",
+          "lumengauge/margins.py",
+          "lumengauge/measurement.py",
+          "lumengauge/qualification.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "boundary-argument",
+      "task_type": "技术讨论",
+      "capability_family": "boundary-argument",
+      "subject": "现场验收依据",
+      "state": "观测一致性解释",
+      "invariant": "预测交集、窗口包含与储备三种事实含义清楚",
+      "observable": "可重算边界与验收规则比较",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "reconcile",
+        "qualification"
+      ],
+      "source_anchors": [
+        "lumengauge/measurement.py",
+        "lumengauge/evidence.py",
+        "lumengauge/qualification.py",
+        "lumengauge/budget.py",
+        "lumengauge/margins.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/measurement.py",
+          "lumengauge/evidence.py",
+          "lumengauge/qualification.py",
+          "lumengauge/budget.py",
+          "lumengauge/margins.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "archive-evidence",
+      "task_type": "项目维护",
+      "capability_family": "archive-evidence",
+      "subject": "交接证据",
+      "state": "跨角色复核",
+      "invariant": "原始数据与同配置计算可重放",
+      "observable": "可执行交接复核指南",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "receipt",
+        "verify"
+      ],
+      "source_anchors": [
+        "lumengauge/receipt.py",
+        "lumengauge/storage.py",
+        "lumengauge/batch.py",
+        "lumengauge/portfolio.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/receipt.py",
+          "lumengauge/storage.py",
+          "lumengauge/batch.py",
+          "lumengauge/portfolio.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "spectral-coverage",
+      "task_type": "功能优化",
+      "capability_family": "direction-profiles",
+      "subject": "方向损耗谱",
+      "state": "离散波长容差",
+      "invariant": "发射与接收波长范围必须与器件覆盖联合判断",
+      "observable": "独立方向波长适配证据",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "direction",
+        "segments"
+      ],
+      "source_anchors": [
+        "lumengauge/segments.py",
+        "lumengauge/budget.py",
+        "lumengauge/contributions.py",
+        "lumengauge/optics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lumengauge/segments.py",
+          "lumengauge/budget.py",
+          "lumengauge/contributions.py",
+          "lumengauge/optics.py"
+        ],
+        "functions": []
+      }
+    }
+  ]
+}

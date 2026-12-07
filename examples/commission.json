@@ -1,0 +1,355 @@
+{
+  "name": "湾北光路交付批次",
+  "revision": "BN-R3",
+  "optics": [
+    {
+      "id": "N-A",
+      "tx_nm": 1310,
+      "rx_nm": 1490,
+      "tx": [
+        -30,
+        -10
+      ],
+      "rx": [
+        -180,
+        -20
+      ],
+      "reserve": 15
+    },
+    {
+      "id": "N-B",
+      "tx_nm": 1490,
+      "rx_nm": 1310,
+      "tx": [
+        -35,
+        -15
+      ],
+      "rx": [
+        -180,
+        -20
+      ],
+      "reserve": 15
+    },
+    {
+      "id": "W-A",
+      "tx_nm": 1310,
+      "rx_nm": 1490,
+      "tx": [
+        -30,
+        -10
+      ],
+      "rx": [
+        -160,
+        -20
+      ],
+      "reserve": 15
+    },
+    {
+      "id": "W-B",
+      "tx_nm": 1490,
+      "rx_nm": 1310,
+      "tx": [
+        -35,
+        -15
+      ],
+      "rx": [
+        -160,
+        -20
+      ],
+      "reserve": 15
+    },
+    {
+      "id": "E-A",
+      "tx_nm": 1550,
+      "rx_nm": 1550,
+      "tx": [
+        -25,
+        -10
+      ],
+      "rx": [
+        -140,
+        -30
+      ],
+      "reserve": 15
+    },
+    {
+      "id": "E-B",
+      "tx_nm": 1550,
+      "rx_nm": 1550,
+      "tx": [
+        -30,
+        -15
+      ],
+      "rx": [
+        -140,
+        -30
+      ],
+      "reserve": 15
+    }
+  ],
+  "segments": [
+    {
+      "id": "PX",
+      "label": "北端连接盒",
+      "profiles": [
+        {
+          "nm": 1310,
+          "ab": [
+            8,
+            12
+          ],
+          "ba": [
+            8,
+            12
+          ]
+        },
+        {
+          "nm": 1490,
+          "ab": [
+            7,
+            11
+          ],
+          "ba": [
+            7,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TR",
+      "label": "南北公用无源段",
+      "profiles": [
+        {
+          "nm": 1310,
+          "ab": [
+            28,
+            36
+          ],
+          "ba": [
+            27,
+            37
+          ]
+        },
+        {
+          "nm": 1490,
+          "ab": [
+            24,
+            32
+          ],
+          "ba": [
+            23,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N-end",
+      "label": "北路尾段",
+      "profiles": [
+        {
+          "nm": 1310,
+          "ab": [
+            12,
+            16
+          ],
+          "ba": [
+            11,
+            15
+          ]
+        },
+        {
+          "nm": 1490,
+          "ab": [
+            10,
+            14
+          ],
+          "ba": [
+            9,
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W-end",
+      "label": "西路尾段",
+      "profiles": [
+        {
+          "nm": 1310,
+          "ab": [
+            81,
+            104
+          ],
+          "ba": [
+            82,
+            104
+          ]
+        },
+        {
+          "nm": 1490,
+          "ab": [
+            75,
+            91
+          ],
+          "ba": [
+            75,
+            91
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-span",
+      "label": "东侧单独光路",
+      "profiles": [
+        {
+          "nm": 1550,
+          "ab": [
+            12,
+            20
+          ],
+          "ba": [
+            8,
+            15
+          ]
+        }
+      ]
+    }
+  ],
+  "channels": [
+    {
+      "id": "N-17",
+      "label": "北站 / 中心机房",
+      "a": "N-A",
+      "b": "N-B",
+      "path": [
+        "PX",
+        "TR",
+        "N-end"
+      ]
+    },
+    {
+      "id": "W-04",
+      "label": "西站 / 汇接点",
+      "a": "W-A",
+      "b": "W-B",
+      "path": [
+        "PX",
+        "TR",
+        "W-end"
+      ]
+    },
+    {
+      "id": "E-28",
+      "label": "东站 / 环境间",
+      "a": "E-A",
+      "b": "E-B",
+      "path": [
+        "E-span"
+      ]
+    }
+  ],
+  "readings": [
+    {
+      "id": "N-a-old",
+      "channel": "N-17",
+      "endpoint": "a",
+      "session": "rack-early",
+      "revision": "BN-R2",
+      "nm": 1490,
+      "tick": 91,
+      "power": -60,
+      "error": 3
+    },
+    {
+      "id": "N-b-old",
+      "channel": "N-17",
+      "endpoint": "b",
+      "session": "rack-early",
+      "revision": "BN-R2",
+      "nm": 1310,
+      "tick": 92,
+      "power": -60,
+      "error": 3
+    },
+    {
+      "id": "N-a-1",
+      "channel": "N-17",
+      "endpoint": "a",
+      "session": "rack-main",
+      "revision": "BN-R3",
+      "nm": 1490,
+      "tick": 100,
+      "power": -76,
+      "error": 3
+    },
+    {
+      "id": "N-b-1",
+      "channel": "N-17",
+      "endpoint": "b",
+      "session": "rack-main",
+      "revision": "BN-R3",
+      "nm": 1310,
+      "tick": 103,
+      "power": -80,
+      "error": 3
+    },
+    {
+      "id": "N-a-2",
+      "channel": "N-17",
+      "endpoint": "a",
+      "session": "rack-late",
+      "revision": "BN-R3",
+      "nm": 1490,
+      "tick": 120,
+      "power": -78,
+      "error": 3
+    },
+    {
+      "id": "N-b-2",
+      "channel": "N-17",
+      "endpoint": "b",
+      "session": "rack-late",
+      "revision": "BN-R3",
+      "nm": 1310,
+      "tick": 147,
+      "power": -79,
+      "error": 3
+    },
+    {
+      "id": "W-a-1",
+      "channel": "W-04",
+      "endpoint": "a",
+      "session": "rack-west",
+      "revision": "BN-R3",
+      "nm": 1490,
+      "tick": 108,
+      "power": -142,
+      "error": 3
+    },
+    {
+      "id": "W-b-1",
+      "channel": "W-04",
+      "endpoint": "b",
+      "session": "rack-west",
+      "revision": "BN-R3",
+      "nm": 1310,
+      "tick": 110,
+      "power": -168,
+      "error": 3
+    },
+    {
+      "id": "E-a-1",
+      "channel": "E-28",
+      "endpoint": "a",
+      "session": "rack-east",
+      "revision": "BN-R3",
+      "nm": 1550,
+      "tick": 113,
+      "power": -44,
+      "error": 3
+    }
+  ]
+}

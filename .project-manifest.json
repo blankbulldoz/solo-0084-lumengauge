@@ -1,0 +1,315 @@
+{
+  "project_name": "光尺 LumenGauge",
+  "project_shape": "fullstack",
+  "description": "光纤链路双向功率预算与验收复核工作台",
+  "modules": [
+    {
+      "id": "webentry",
+      "responsibility": "本地 HTTP 和浏览器交互",
+      "paths": [
+        "lumengauge/http_routes.py",
+        "lumengauge/server.py",
+        "web/index.html",
+        "web/app.js",
+        "web/views.js",
+        "web/trial.js",
+        "web/receipt.js"
+      ]
+    },
+    {
+      "id": "workspace",
+      "responsibility": "共享业务入口",
+      "paths": [
+        "lumengauge/service.py"
+      ]
+    },
+    {
+      "id": "catalog",
+      "responsibility": "光路输入和引用约束",
+      "paths": [
+        "lumengauge/values.py",
+        "lumengauge/optics.py",
+        "lumengauge/segments.py",
+        "lumengauge/channels.py",
+        "lumengauge/readings.py",
+        "lumengauge/portfolio.py",
+        "lumengauge/context.py"
+      ]
+    },
+    {
+      "id": "power",
+      "responsibility": "方向波长和损耗区间计算",
+      "paths": [
+        "lumengauge/intervals.py",
+        "lumengauge/contributions.py",
+        "lumengauge/margins.py",
+        "lumengauge/budget.py",
+        "lumengauge/directions.py"
+      ]
+    },
+    {
+      "id": "observations",
+      "responsibility": "按时刻和配置配对现场读数",
+      "paths": [
+        "lumengauge/pairing.py",
+        "lumengauge/measurement.py",
+        "lumengauge/evidence.py"
+      ]
+    },
+    {
+      "id": "qualification",
+      "responsibility": "组合预算、实测和批次验收",
+      "paths": [
+        "lumengauge/inspection.py",
+        "lumengauge/qualification.py",
+        "lumengauge/batch.py"
+      ]
+    },
+    {
+      "id": "trial",
+      "responsibility": "新配置与差异归集",
+      "paths": [
+        "lumengauge/replacements.py",
+        "lumengauge/trial.py",
+        "lumengauge/delta.py"
+      ]
+    },
+    {
+      "id": "archive",
+      "responsibility": "内容标识和独立复算",
+      "paths": [
+        "lumengauge/identity.py",
+        "lumengauge/receipt.py"
+      ]
+    },
+    {
+      "id": "persistence",
+      "responsibility": "不可变清单及交接对象",
+      "paths": [
+        "lumengauge/storage.py"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "intake",
+      "name": "导入清单",
+      "entry": "POST /api/lumen/import",
+      "module_ids": [
+        "webentry",
+        "workspace",
+        "catalog",
+        "archive",
+        "persistence"
+      ],
+      "steps": [
+        "核验光模块、损耗谱、光路和读数的引用",
+        "规范化及内容寻址后写入"
+      ],
+      "success": "相同内容复用同一身份",
+      "failure": "未知器件拒绝导入且无新记录",
+      "verification": "python3 -m lumengauge.verify_workflow intake"
+    },
+    {
+      "id": "budget",
+      "name": "接收功率验算",
+      "entry": "POST /api/lumen/inspect",
+      "module_ids": [
+        "workspace",
+        "catalog",
+        "power",
+        "qualification"
+      ],
+      "steps": [
+        "从发射端与接收端取允许区间",
+        "按方向损耗范围计算功率和余量"
+      ],
+      "success": "北路正向预测 -9.4~-5.8 dBm",
+      "failure": "西路预测部分超界",
+      "verification": "python3 -m lumengauge.verify_workflow budget"
+    },
+    {
+      "id": "direction",
+      "name": "双向光路复核",
+      "entry": "POST /api/lumen/inspect",
+      "module_ids": [
+        "workspace",
+        "catalog",
+        "power",
+        "qualification"
+      ],
+      "steps": [
+        "交换端点并反向遍历器件",
+        "按发射波长选择谱并核对接收波长"
+      ],
+      "success": "两端波长及损耗方向各自生效",
+      "failure": "波长不一致时保留未决预算",
+      "verification": "python3 -m lumengauge.verify_workflow direction"
+    },
+    {
+      "id": "pair",
+      "name": "选择同组双端读数",
+      "entry": "POST /api/lumen/inspect",
+      "module_ids": [
+        "workspace",
+        "catalog",
+        "observations",
+        "qualification"
+      ],
+      "steps": [
+        "按配置、时刻与组归集端点",
+        "选择符合时间差的最新完整组对"
+      ],
+      "success": "北路在刻度 120 选择主组",
+      "failure": "缩小时差导致缺有效配对",
+      "verification": "python3 -m lumengauge.verify_workflow pair"
+    },
+    {
+      "id": "reconcile",
+      "name": "观测与预测复核",
+      "entry": "POST /api/lumen/inspect",
+      "module_ids": [
+        "workspace",
+        "power",
+        "observations",
+        "qualification"
+      ],
+      "steps": [
+        "将接收端读数扩展为测量误差区间",
+        "核对接收窗口及方向预测"
+      ],
+      "success": "北路实测一致",
+      "failure": "西路出现冲突证据",
+      "verification": "python3 -m lumengauge.verify_workflow reconcile"
+    },
+    {
+      "id": "qualification",
+      "name": "汇总验收",
+      "entry": "POST /api/lumen/summary",
+      "module_ids": [
+        "workspace",
+        "catalog",
+        "power",
+        "observations",
+        "qualification"
+      ],
+      "steps": [
+        "独立计算每条光路双向预算与观测",
+        "以验收规则分组汇总"
+      ],
+      "success": "一条通过、两条不通过",
+      "failure": "时差收严后原通过转待复核",
+      "verification": "python3 -m lumengauge.verify_workflow qualification"
+    },
+    {
+      "id": "segments",
+      "name": "逐段损耗账",
+      "entry": "POST /api/lumen/inspect",
+      "module_ids": [
+        "workspace",
+        "catalog",
+        "power",
+        "qualification"
+      ],
+      "steps": [
+        "选择有方向的光路器件顺序",
+        "归集每段及累计损耗界"
+      ],
+      "success": "完整北路正向损耗 4.8~6.4 dB",
+      "failure": "缺谱时累计损耗未知",
+      "verification": "python3 -m lumengauge.verify_workflow segments"
+    },
+    {
+      "id": "trial",
+      "name": "器件替换演练",
+      "entry": "POST /api/lumen/trial",
+      "module_ids": [
+        "workspace",
+        "catalog",
+        "power",
+        "observations",
+        "qualification",
+        "trial"
+      ],
+      "steps": [
+        "生成独立配置并选择所有引用器件的光路",
+        "按新配置重算并保留原清单"
+      ],
+      "success": "两条受影响光路及一条独立光路",
+      "failure": "相同替换参数拒绝演练",
+      "verification": "python3 -m lumengauge.verify_workflow trial"
+    },
+    {
+      "id": "compare",
+      "name": "对照候选预算",
+      "entry": "POST /api/lumen/trial",
+      "module_ids": [
+        "workspace",
+        "catalog",
+        "power",
+        "observations",
+        "qualification",
+        "trial"
+      ],
+      "steps": [
+        "分别验算两个配置的方向结果",
+        "计算边界变化及读数失效"
+      ],
+      "success": "北路正向功率边界变化 1.7/1.4 dB",
+      "failure": "候选配置不继承原现场读数",
+      "verification": "python3 -m lumengauge.verify_workflow compare"
+    },
+    {
+      "id": "receipt",
+      "name": "封存交接件",
+      "entry": "POST /api/lumen/receipt",
+      "module_ids": [
+        "workspace",
+        "archive",
+        "qualification",
+        "power",
+        "observations",
+        "persistence"
+      ],
+      "steps": [
+        "汇总清单当前验收并包含参数",
+        "计算摘要并持久化完整交接"
+      ],
+      "success": "得到可读取的内容标识及交接件",
+      "failure": "无效复核参数无法封存",
+      "verification": "python3 -m lumengauge.verify_workflow receipt"
+    },
+    {
+      "id": "verify",
+      "name": "独立复算交接",
+      "entry": "POST /api/lumen/verify",
+      "module_ids": [
+        "workspace",
+        "archive",
+        "catalog",
+        "qualification",
+        "persistence"
+      ],
+      "steps": [
+        "读取完整清单和观察参数并核对摘要",
+        "重算后逐项比较再收存"
+      ],
+      "success": "空实例复算得到一致交接",
+      "failure": "重新计算摘要但结果伪造仍被拒绝",
+      "verification": "python3 -m lumengauge.verify_workflow verify"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "引用约束及内容规范化",
+      "方向独立波长和损耗选择",
+      "闭区间加减",
+      "上下侧余量及储备门槛",
+      "配置与同组双端观测选择",
+      "测量不确定性与接收窗口复核",
+      "跨光路同器件引用与演练配置隔离",
+      "完整原候选差异与失效读数",
+      "完整交接内容摘要和独立复算"
+    ]
+  }
+}
