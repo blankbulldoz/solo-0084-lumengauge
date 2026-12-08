@@ -1,0 +1,82 @@
+========================================================================
+光尺 LumenGauge 独立自动化验证（独立有限模型 vs 生产实现）
+报告目录：/workspace/var/independent-verify
+========================================================================
+  [偏差] FAMILY-L5 -> /workspace/var/independent-verify/deviations/FAMILY-L5.json
+         手工期望 budget.ab.state='outside' 与独立预言机 'partial' 不一致
+         手工期望 budget.ba.state='outside' 与独立预言机 'partial' 不一致
+         手工期望 qualification.state='review' 与独立预言机 'reject' 不一致
+  [偏差] FAMILY-L9 -> /workspace/var/independent-verify/deviations/FAMILY-L9.json
+         手工期望 qualification.state='review' 与独立预言机 'reject' 不一致
+  [偏差] FAMILY-L21 -> /workspace/var/independent-verify/deviations/FAMILY-L21.json
+         手工期望 qualification.state='review' 与独立预言机 'reject' 不一致
+  [偏差] FAMILY-L31 -> /workspace/var/independent-verify/deviations/FAMILY-L31.json
+         手工期望 qualification.state='review' 与独立预言机 'reject' 不一致
+  [偏差] BND-02-READING-AT-CEILING-DEVIATION -> /workspace/var/independent-verify/deviations/BND-02-READING-AT-CEILING-DEVIATION.json
+         qualification.state: 期望 'review' 实际 'reject'
+         手工期望 qualification.state='reject' 与独立预言机 'review' 不一致
+  [偏差] BND-04-READING-ONE-UNIT-ABOVE-CEILING -> /workspace/var/independent-verify/deviations/BND-04-READING-ONE-UNIT-ABOVE-CEILING.json
+         qualification.state: 期望 'review' 实际 'reject'
+         手工期望 qualification.state='reject' 与独立预言机 'review' 不一致
+  [偏差] DUAL-03-PREC-CORNER-OUTSIDE -> /workspace/var/independent-verify/deviations/DUAL-03-PREC-CORNER-OUTSIDE.json
+         qualification.state: 期望 'reject' 实际 'review'
+  [偏差] DUAL-04-PREC-CORNER-PARTIAL -> /workspace/var/independent-verify/deviations/DUAL-04-PREC-CORNER-PARTIAL.json
+         qualification.state: 期望 'reject' 实际 'review'
+  [偏差] DUAL-05-WAVELENGTH-MISMATCH-REJECT -> /workspace/var/independent-verify/deviations/DUAL-05-WAVELENGTH-MISMATCH-REJECT.json
+         trace.ab.total: 期望 None 实际 [36, 48]
+  [偏差] QUAL-01-CONFLICT-OVERRIDES-READY-BUDGET -> /workspace/var/independent-verify/deviations/QUAL-01-CONFLICT-OVERRIDES-READY-BUDGET.json
+         qualification.state: 期望 'review' 实际 'reject'
+         手工期望 qualification.state='reject' 与独立预言机 'review' 不一致
+  [偏差] CFG-01-OLD-REVISION-READINGS-EXCLUDED -> /workspace/var/independent-verify/deviations/CFG-01-OLD-REVISION-READINGS-EXCLUDED.json
+         手工期望 pair.sessions=['old-rack'] 与独立预言机 [] 不一致
+  [偏差] CFG-02-OLD-AND-CURRENT-COEXIST -> /workspace/var/independent-verify/deviations/CFG-02-OLD-AND-CURRENT-COEXIST.json
+         手工期望 pair.state='paired' 与独立预言机 'unpaired' 不一致
+         手工期望 pair.session='new-rack' 与独立预言机 None 不一致
+         手工期望 pair.a='curA' 与独立预言机 None 不一致
+         手工期望 pair.b='curB' 与独立预言机 None 不一致
+         手工期望 pair.skew=3 与独立预言机 None 不一致
+         手工期望 qualification.state='accept' 与独立预言机 'review' 不一致
+  [证明失败] P1-sequence-worsens: 持续减小损耗的状态序列 ['ready', 'thin', 'thin', 'partial', 'partial']（期望 ready/thin/thin/partial/outside）；机理：损耗减小使预测区间整体上移，越过接收窗口上沿（过载）
+  [证明失败] P1-l5-disjoint: l=5 时 P=[-25,-15] 整体高于 R=[-40,-20] -> outside
+  [证明失败] P3-current-coexist-accept: 新旧组共存时只选当前配置组，当前证据可支撑 accept
+  [偏差] WORLD-020: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-035: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-040: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-045: ["qualification.state: 期望 'review' 实际 'reject'"]
+  [偏差] WORLD-050: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-055: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-080: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-085: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-090: ["qualification.state: 期望 'review' 实际 'reject'"]
+  [偏差] WORLD-095: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-100: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-105: ["qualification.state: 期望 'review' 实际 'reject'"]
+  [偏差] WORLD-114: ["qualification.state: 期望 'review' 实际 'reject'"]
+  [偏差] WORLD-115: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-125: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-126: ["qualification.state: 期望 'review' 实际 'reject'"]
+  [偏差] WORLD-132: ["qualification.state: 期望 'review' 实际 'reject'"]
+  [偏差] WORLD-140: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-155: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-165: ["qualification.state: 期望 'review' 实际 'reject'"]
+  [偏差] WORLD-170: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-175: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-204: ["qualification.state: 期望 'review' 实际 'reject'"]
+  [偏差] WORLD-213: ["qualification.state: 期望 'review' 实际 'reject'"]
+  [偏差] WORLD-215: ["qualification.state: 期望 'reject' 实际 'review'"]
+  [偏差] WORLD-216: ["qualification.state: 期望 'review' 实际 'reject'"]
+  [偏差] WORLD-225: ["qualification.state: 期望 'review' 实际 'reject'"]
+  [偏差] WORLD-235: ["qualification.state: 期望 'reject' 实际 'review'"]
+------------------------------------------------------------------------
+[FAIL] budget-grid             91125/98519      301ms  套件1 功率闭区间·双侧储备·预测边界穷举
+[OK ] evidence-grid           89103/89103      111ms  套件2 读数误差跨窗·包含相交·预测交集穷举
+[OK ] pairing-grid              980/980          1ms  套件3 同组配对·截止·时差边界穷举
+[FAIL] named-cases                26/38           7ms  套件4 手工边界命名用例（含三条特别证明表）
+[FAIL] proofs                      8/11           1ms  套件5 三条特别证明（减损反劣化 / 误差不替代预算 / 跨配置无效）
+[FAIL] integration-sweep         212/240         19ms  套件6 双波长/缺谱/配对组合确定性扫掠
+[OK ] oracle-self-check       91125/91125        0ms  预言机双模型自洽
+------------------------------------------------------------------------
+合计 272579/280016 项通过；偏差束 43 个；现有工作流失败 0 个；状态 RED
+JSON 报告：/workspace/var/independent-verify/report-latest.json
+Markdown 报告：/workspace/var/independent-verify/report-latest.md
+偏差重放：python3 -m independent_verify.replay <bundle.json>

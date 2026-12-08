@@ -9,6 +9,13 @@
   ],
   "testing": "deferred",
   "build_command": "python3 -m compileall -q lumengauge",
+  "independent_verification": {
+    "command": "python3 -m independent_verify",
+    "runner_script": "./run_independent_verify.sh",
+    "replay_command": "python3 -m independent_verify.replay <bundle.json>",
+    "report": "var/independent-verify/report-latest.md",
+    "description": "独立有限模型预言机 + 手工边界用例 + 穷举整数网格三方比对，含三条特别证明与偏差重放；退出码 0 表示全部一致"
+  },
   "workflow_checks": [
     {
       "workflow_id": "intake",

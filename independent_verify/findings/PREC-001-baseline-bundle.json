@@ -1,0 +1,275 @@
+{
+  "actual_production": {
+    "budget": {
+      "ab": {
+        "high_margin": -15,
+        "low_margin": 85,
+        "nm": 1310,
+        "prediction": [
+          -15,
+          -5
+        ],
+        "reserve": 5,
+        "state": "outside"
+      },
+      "ba": {
+        "high_margin": null,
+        "low_margin": null,
+        "nm": 1490,
+        "prediction": null,
+        "reserve": null,
+        "state": "unknown"
+      }
+    },
+    "evidence": {
+      "ab": {
+        "intersection": null,
+        "observed": [
+          -50,
+          -50
+        ],
+        "state": "wrong_wave"
+      },
+      "ba": {
+        "intersection": null,
+        "observed": [
+          -50,
+          -50
+        ],
+        "state": "unresolved"
+      },
+      "state": "incomplete"
+    },
+    "pair": {
+      "a": "rA",
+      "b": "rB",
+      "session": "g",
+      "sessions": null,
+      "skew": 1,
+      "state": "paired"
+    },
+    "qualification": {
+      "budget": "unknown",
+      "evidence": "incomplete",
+      "state": "review"
+    },
+    "trace": {
+      "ab": {
+        "missing": [],
+        "total": [
+          0,
+          0
+        ]
+      },
+      "ba": {
+        "missing": [
+          "S2"
+        ],
+        "total": null
+      }
+    }
+  },
+  "boundary_argument": "ab P=[-15,-5] 与 R=[-100,-20] 不交 -> outside；ba 缺谱 unknown；ab 读数波长错 -> wrong_wave，ba unresolved，证据聚合 incomplete。合同：任何方向预测完全超出窗口即不通过（与 unknown 共存时优先级仍为 reject）。",
+  "bundle_schema": "lumen-independent-deviation/1",
+  "captured_at": "2026-12-08T07:18:06.868798+00:00",
+  "diffs": [
+    "qualification.state: 期望 'reject' 实际 'review'"
+  ],
+  "expected_oracle": {
+    "budget": {
+      "ab": {
+        "high_margin": -15,
+        "low_margin": 85,
+        "nm": 1310,
+        "prediction": [
+          -15,
+          -5
+        ],
+        "reserve": 5,
+        "state": "outside"
+      },
+      "ba": {
+        "high_margin": null,
+        "low_margin": null,
+        "nm": 1490,
+        "prediction": null,
+        "reserve": null,
+        "state": "unknown"
+      }
+    },
+    "evidence": {
+      "ab": {
+        "intersection": null,
+        "observed": [
+          -50,
+          -50
+        ],
+        "state": "wrong_wave"
+      },
+      "ba": {
+        "intersection": null,
+        "observed": [
+          -50,
+          -50
+        ],
+        "state": "unresolved"
+      },
+      "state": "incomplete"
+    },
+    "pair": {
+      "a": "rA",
+      "b": "rB",
+      "session": "g",
+      "sessions": null,
+      "skew": 1,
+      "state": "paired"
+    },
+    "qualification": {
+      "budget": "unknown",
+      "evidence": "incomplete",
+      "state": "reject"
+    },
+    "trace": {
+      "ab": {
+        "missing": [],
+        "total": [
+          0,
+          0
+        ]
+      },
+      "ba": {
+        "missing": [
+          "S2"
+        ],
+        "total": null
+      }
+    }
+  },
+  "id": "DUAL-03-PREC-CORNER-OUTSIDE",
+  "input": {
+    "as_of": 100,
+    "channel": "C1",
+    "max_skew": 10,
+    "portfolio": {
+      "channels": [
+        {
+          "a": "OA",
+          "b": "OB",
+          "id": "C1",
+          "label": "C1",
+          "path": [
+            "S1",
+            "S2"
+          ]
+        }
+      ],
+      "name": "独立验证受控清单",
+      "optics": [
+        {
+          "id": "OA",
+          "label": "OA",
+          "reserve": 5,
+          "rx": [
+            -100,
+            -20
+          ],
+          "rx_nm": 1490,
+          "tx": [
+            -15,
+            -5
+          ],
+          "tx_nm": 1310
+        },
+        {
+          "id": "OB",
+          "label": "OB",
+          "reserve": 5,
+          "rx": [
+            -100,
+            -20
+          ],
+          "rx_nm": 1310,
+          "tx": [
+            -20,
+            -10
+          ],
+          "tx_nm": 1490
+        }
+      ],
+      "readings": [
+        {
+          "channel": "C1",
+          "endpoint": "a",
+          "error": 0,
+          "id": "rA",
+          "nm": 1490,
+          "power": -50,
+          "revision": "PREC-R1",
+          "session": "g",
+          "tick": 10
+        },
+        {
+          "channel": "C1",
+          "endpoint": "b",
+          "error": 0,
+          "id": "rB",
+          "nm": 1550,
+          "power": -50,
+          "revision": "PREC-R1",
+          "session": "g",
+          "tick": 11
+        }
+      ],
+      "revision": "PREC-R1",
+      "segments": [
+        {
+          "id": "S1",
+          "label": "S1",
+          "profiles": [
+            {
+              "ab": [
+                0,
+                0
+              ],
+              "ba": [
+                0,
+                0
+              ],
+              "nm": 1310
+            },
+            {
+              "ab": [
+                10,
+                10
+              ],
+              "ba": [
+                10,
+                10
+              ],
+              "nm": 1490
+            }
+          ]
+        },
+        {
+          "id": "S2",
+          "label": "S2",
+          "profiles": [
+            {
+              "ab": [
+                0,
+                0
+              ],
+              "ba": [
+                0,
+                0
+              ],
+              "nm": 1310
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "replay": "python3 -m independent_verify.replay /workspace/var/independent-verify/deviations/DUAL-03-PREC-CORNER-OUTSIDE.json",
+  "section": "named-cases"
+}
