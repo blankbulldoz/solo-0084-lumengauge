@@ -27,8 +27,8 @@ class Workspace:
     def summary(self, identity, as_of, max_skew):
         return summarize(self.get_portfolio(identity), as_of, max_skew)
 
-    def trial(self, identity, target, candidate, as_of, max_skew):
-        return conduct(self.get_portfolio(identity), target, candidate, as_of, max_skew)
+    def trial(self, identity, target, candidate, as_of, max_skew, mode='conservative', **options):
+        return conduct(self.get_portfolio(identity), target, candidate, as_of, max_skew, mode, **options)
 
     def issue(self, identity, as_of, max_skew):
         result = issue(self.get_portfolio(identity), as_of, max_skew)

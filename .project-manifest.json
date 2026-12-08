@@ -71,7 +71,8 @@
       "paths": [
         "lumengauge/replacements.py",
         "lumengauge/trial.py",
-        "lumengauge/delta.py"
+        "lumengauge/delta.py",
+        "lumengauge/inheritance.py"
       ]
     },
     {
@@ -258,6 +259,27 @@
       "success": "北路正向功率边界变化 1.7/1.4 dB",
       "failure": "候选配置不继承原现场读数",
       "verification": "python3 -m lumengauge.verify_workflow compare"
+    },
+    {
+      "id": "inheritance",
+      "name": "按方向证据继承复核",
+      "entry": "POST /api/lumen/trial（mode=directional）",
+      "module_ids": [
+        "workspace",
+        "catalog",
+        "power",
+        "observations",
+        "qualification",
+        "trial"
+      ],
+      "steps": [
+        "逐方向比对原配置与候选的实际端点、有序器件、适用波长及方向损耗闭区间",
+        "仅对完整证明未受影响的接收方向保留旧读数身份与配置来源并复算",
+        "变化或缺谱方向明确要求补测，候选预算完整重算并给出通过/待补测/不通过结论"
+      ],
+      "success": "单改 1310 正向时未变的乙→甲方向继承 N-a-1，双向同改时两方向均须补测",
+      "failure": "预算仍储备充足但方向损耗参数改变，或原方向缺谱，均不得证明继承",
+      "verification": "python3 -m lumengauge.verify_workflow inheritance"
     },
     {
       "id": "receipt",

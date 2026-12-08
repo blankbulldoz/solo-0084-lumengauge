@@ -47,6 +47,10 @@
       "command": "python3 -m lumengauge.verify_workflow compare"
     },
     {
+      "workflow_id": "inheritance",
+      "command": "python3 -m lumengauge.verify_workflow inheritance"
+    },
+    {
       "workflow_id": "receipt",
       "command": "python3 -m lumengauge.verify_workflow receipt"
     },

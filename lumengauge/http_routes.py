@@ -19,7 +19,14 @@ def route_request(workspace, method, path, body):
     if method == 'POST' and path == '/api/lumen/summary':
         return workspace.summary(body['id'], body['as_of'], body['max_skew'])
     if method == 'POST' and path == '/api/lumen/trial':
-        return workspace.trial(body['id'], body['target'], body['candidate'], body['as_of'], body['max_skew'])
+        mode = body.get('mode', 'conservative')
+        if isinstance(body.get('inheritance'), str):
+            mode = body['inheritance']
+        if body.get('directional_inheritance') is True or body.get('inherit_directions') is True \
+                or body.get('directional') is True or body.get('inherit') is True:
+            mode = 'directional'
+        return workspace.trial(body['id'], body['target'], body['candidate'],
+                               body['as_of'], body['max_skew'], mode)
     if method == 'POST' and path == '/api/lumen/receipt':
         return workspace.issue(body['id'], body['as_of'], body['max_skew'])
     raise LookupError('接口不存在')
