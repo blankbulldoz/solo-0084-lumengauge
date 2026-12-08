@@ -53,6 +53,14 @@
     {
       "workflow_id": "verify",
       "command": "python3 -m lumengauge.verify_workflow verify"
+    },
+    {
+      "workflow_id": "fieldplan",
+      "command": "python3 -m lumengauge.verify_workflow fieldplan"
+    },
+    {
+      "workflow_id": "fielddemo",
+      "command": "python3 -m lumengauge.verify_workflow fielddemo"
     }
   ]
 }

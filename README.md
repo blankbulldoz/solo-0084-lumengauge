@@ -17,7 +17,8 @@ python3 -m lumengauge.server
 1. 载入演示光路或导入符合 `examples/commission.json` 结构的 JSON 清单。
 2. 调整观察截至刻度及双端允许时间差，点击复核清单。选择光路查看甲乙两方向的余量、接收区间、实测及损耗账。
 3. 选择器件并编辑候选损耗谱，执行替换演练，观察共用器件带来的多光路变化。
-4. 封存并下载交接件。任何独立实例可导入交接件，使用其包含的清单与参数复算并校验完整结果。
+4. 切换到“现场测量方案”，按当前清单生成模板并录入每条光路的优先级、甲乙端位置、占用刻度数，以及人员与仪表的波长、误差上限、半开工窗和可达位置，生成完整双端测量组；也可载入争用窗口对照案例。方案仅为离线计划，不改动清单与实测。
+5. 封存并下载交接件。任何独立实例可导入交接件，使用其包含的清单与参数复算并校验完整结果。
 
 数据中的功率、损耗及误差以十分之一 dBm/dB 的整数表示。样例只包含合成光路及读数。详细边界参见 `PROJECT_SPEC.md`。
 
@@ -36,6 +37,8 @@ python3 -m lumengauge.verify_workflow trial
 python3 -m lumengauge.verify_workflow compare
 python3 -m lumengauge.verify_workflow receipt
 python3 -m lumengauge.verify_workflow verify
+python3 -m lumengauge.verify_workflow fieldplan
+python3 -m lumengauge.verify_workflow fielddemo
 ```
 
 验证在临时数据库执行真实领域操作并输出结果，正式自动化测试延后安排。

@@ -13,7 +13,8 @@
         "web/app.js",
         "web/views.js",
         "web/trial.js",
-        "web/receipt.js"
+        "web/receipt.js",
+        "web/field.js"
       ]
     },
     {
@@ -53,7 +54,9 @@
       "paths": [
         "lumengauge/pairing.py",
         "lumengauge/measurement.py",
-        "lumengauge/evidence.py"
+        "lumengauge/evidence.py",
+        "lumengauge/fieldplan.py",
+        "lumengauge/fielddemo.py"
       ]
     },
     {
@@ -297,6 +300,44 @@
       "success": "空实例复算得到一致交接",
       "failure": "重新计算摘要但结果伪造仍被拒绝",
       "verification": "python3 -m lumengauge.verify_workflow verify"
+    },
+    {
+      "id": "fieldplan",
+      "name": "现场测量方案",
+      "entry": "POST /api/lumen/field-plan",
+      "module_ids": [
+        "workspace",
+        "webentry",
+        "catalog",
+        "power",
+        "observations",
+        "qualification"
+      ],
+      "steps": [
+        "核校光路优先级、端点位置、人员仪表波长误差及半开工窗",
+        "枚举可行端点并以完整双端组回退搜索，判断窗口可保证或需现场复核"
+      ],
+      "success": "高优先级光路优先排入完整双端组并给出收端波长与组号",
+      "failure": "预算未决或无支持波长的仪表时保留未安排理由",
+      "verification": "python3 -m lumengauge.verify_workflow fieldplan"
+    },
+    {
+      "id": "fielddemo",
+      "name": "争用窗口对照案例",
+      "entry": "POST /api/lumen/field-demo",
+      "module_ids": [
+        "workspace",
+        "webentry",
+        "observations",
+        "qualification"
+      ],
+      "steps": [
+        "逐端贪心抢占工窗并检验双端配对",
+        "完整组安排回退搜索可复核的测量组"
+      ],
+      "success": "完整组安排形成两个满足时差的测量组",
+      "failure": "逐端安排在串行工窗下全部成为无效配对",
+      "verification": "python3 -m lumengauge.verify_workflow fielddemo"
     }
   ],
   "complexity": {

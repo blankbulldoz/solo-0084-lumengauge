@@ -4,6 +4,8 @@ from .inspection import inspect
 from .batch import summarize
 from .trial import conduct
 from .receipt import issue, verify
+from .fieldplan import build
+from .fielddemo import demonstrate
 
 
 class Workspace:
@@ -39,3 +41,9 @@ class Workspace:
         result = verify(receipt)
         self.store.put('receipts', result)
         return result
+
+    def field_plan(self, identity, plan):
+        return build(self.get_portfolio(identity), plan)
+
+    def field_demo(self, identity):
+        return demonstrate(self.get_portfolio(identity))

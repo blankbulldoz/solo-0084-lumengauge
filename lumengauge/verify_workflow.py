@@ -99,6 +99,39 @@ def verify(workflow):
                 raise AssertionError('复算不一致未拒绝')
             assert len(other.store.list('receipts')) == 1
             return {'digest': record['digest'], 'counts': record['body']['report']['counts'], 'tampered': 'rejected'}
+        if workflow == 'fieldplan':
+            from .fielddemo import SCENARIO
+            plan = deepcopy(SCENARIO)
+            plan['channels'].append({'channel': 'E-28', 'priority': 1, 'duration': 1,
+                                     'location_a': '东站', 'location_b': '环境间'})
+            plan['staff'][0]['places'].extend(['东站', '环境间'])
+            for meter in plan['meters']:
+                meter['places'].extend(['东站', '环境间'])
+            result = work.field_plan(identity, plan)
+            assert result['coverage']['requested'] == 3 and result['coverage']['scheduled'] == 2
+            north = next(g for g in result['groups'] if g['channel'] == 'N-17')
+            assert north['assurance'] == 'assured'
+            west = next(g for g in result['groups'] if g['channel'] == 'W-04')
+            assert west['assurance'] == 'field_check'
+            for group in result['groups']:
+                assert group['skew'] <= plan['max_skew']
+                finishes = [e['finish'] for e in group['ends']]
+                assert max(finishes) <= plan['as_of']
+            east = next(u for u in result['unscheduled'] if u['channel'] == 'E-28')
+            assert {r['reason'] for r in east['reasons']} == {'no_resource'}
+            assert work.summary(identity, 120, 10)['counts'] == {'accept': 1, 'review': 0, 'reject': 2}
+            return {'coverage': result['coverage'], 'unscheduled': east['reasons']}
+        if workflow == 'fielddemo':
+            demo = work.field_demo(identity)
+            assert demo['naive']['valid_groups'] == 0
+            assert all(not p['valid'] and p['skew'] > demo['scenario']['max_skew']
+                       for p in demo['naive']['pairs'])
+            complete = demo['complete']
+            assert len(complete['groups']) == 2
+            assert all(g['skew'] <= complete['max_skew'] for g in complete['groups'])
+            assert not complete['unscheduled']
+            return {'naive_valid': demo['naive']['valid_groups'],
+                    'complete_groups': [g['channel'] for g in complete['groups']]}
         raise ValueError('未知工作流')
 
 

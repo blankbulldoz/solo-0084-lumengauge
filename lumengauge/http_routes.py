@@ -22,4 +22,8 @@ def route_request(workspace, method, path, body):
         return workspace.trial(body['id'], body['target'], body['candidate'], body['as_of'], body['max_skew'])
     if method == 'POST' and path == '/api/lumen/receipt':
         return workspace.issue(body['id'], body['as_of'], body['max_skew'])
+    if method == 'POST' and path == '/api/lumen/field-plan':
+        return workspace.field_plan(body['id'], body['plan'])
+    if method == 'POST' and path == '/api/lumen/field-demo':
+        return workspace.field_demo(body['id'])
     raise LookupError('接口不存在')
