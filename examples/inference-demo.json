@@ -1,0 +1,327 @@
+{
+  "name": "湾北—西站共用段损耗反推演示",
+  "revision": "BN-INF1",
+  "optics": [
+    {
+      "id": "N-A",
+      "tx_nm": 1310,
+      "rx_nm": 1490,
+      "tx": [-30, -10],
+      "rx": [-180, -20],
+      "reserve": 15
+    },
+    {
+      "id": "N-B",
+      "tx_nm": 1490,
+      "rx_nm": 1310,
+      "tx": [-35, -15],
+      "rx": [-180, -20],
+      "reserve": 15
+    },
+    {
+      "id": "W-A",
+      "tx_nm": 1310,
+      "rx_nm": 1490,
+      "tx": [-30, -10],
+      "rx": [-180, -20],
+      "reserve": 15
+    },
+    {
+      "id": "W-B",
+      "tx_nm": 1490,
+      "rx_nm": 1310,
+      "tx": [-35, -15],
+      "rx": [-180, -20],
+      "reserve": 15
+    },
+    {
+      "id": "M-A",
+      "tx_nm": 1550,
+      "rx_nm": 1550,
+      "tx": [-25, -10],
+      "rx": [-140, -30],
+      "reserve": 15
+    },
+    {
+      "id": "M-B",
+      "tx_nm": 1550,
+      "rx_nm": 1550,
+      "tx": [-30, -15],
+      "rx": [-140, -30],
+      "reserve": 15
+    },
+    {
+      "id": "S-A",
+      "tx_nm": 1550,
+      "rx_nm": 1550,
+      "tx": [-25, -10],
+      "rx": [-140, -30],
+      "reserve": 15
+    },
+    {
+      "id": "S-B",
+      "tx_nm": 1550,
+      "rx_nm": 1550,
+      "tx": [-30, -15],
+      "rx": [-140, -30],
+      "reserve": 15
+    }
+  ],
+  "segments": [
+    {
+      "id": "PX",
+      "label": "北站西站共用连接盒",
+      "profiles": [
+        {
+          "nm": 1310,
+          "ab": [8, 12],
+          "ba": [8, 12]
+        },
+        {
+          "nm": 1490,
+          "ab": [7, 11],
+          "ba": [7, 11]
+        },
+        {
+          "nm": 1550,
+          "ab": [6, 9],
+          "ba": [6, 9]
+        }
+      ]
+    },
+    {
+      "id": "TR",
+      "label": "北站西站共用无源段（厂家谱不全）",
+      "profiles": [
+        {
+          "nm": 1310,
+          "ab": [28, 36],
+          "ba": [27, 37]
+        }
+      ]
+    },
+    {
+      "id": "N-end",
+      "label": "北站尾段",
+      "profiles": [
+        {
+          "nm": 1310,
+          "ab": [12, 16],
+          "ba": [11, 15]
+        },
+        {
+          "nm": 1490,
+          "ab": [10, 14],
+          "ba": [9, 13]
+        }
+      ]
+    },
+    {
+      "id": "W-end",
+      "label": "西站尾段",
+      "profiles": [
+        {
+          "nm": 1310,
+          "ab": [81, 104],
+          "ba": [82, 104]
+        },
+        {
+          "nm": 1490,
+          "ab": [75, 91],
+          "ba": [75, 91]
+        }
+      ]
+    },
+    {
+      "id": "M-tail",
+      "label": "中路备用尾段",
+      "profiles": [
+        {
+          "nm": 1310,
+          "ab": [10, 14],
+          "ba": [10, 14]
+        },
+        {
+          "nm": 1550,
+          "ab": [10, 14],
+          "ba": [9, 13]
+        }
+      ]
+    },
+    {
+      "id": "S-end",
+      "label": "南站尾段（缺1550谱）",
+      "profiles": [
+        {
+          "nm": 1310,
+          "ab": [10, 16],
+          "ba": [10, 16]
+        }
+      ]
+    }
+  ],
+  "channels": [
+    {
+      "id": "N-17",
+      "label": "北站 / 中心机房",
+      "a": "N-A",
+      "b": "N-B",
+      "path": ["PX", "TR", "N-end"]
+    },
+    {
+      "id": "W-04",
+      "label": "西站 / 汇接点",
+      "a": "W-A",
+      "b": "W-B",
+      "path": ["PX", "TR", "W-end"]
+    },
+    {
+      "id": "M-02",
+      "label": "中路 / 备用接头",
+      "a": "M-A",
+      "b": "M-B",
+      "path": ["TR", "M-tail"]
+    },
+    {
+      "id": "S-03",
+      "label": "南站 / 环境间",
+      "a": "S-A",
+      "b": "S-B",
+      "path": ["PX", "TR", "S-end"]
+    }
+  ],
+  "readings": [
+    {
+      "id": "N-a-main",
+      "channel": "N-17",
+      "endpoint": "a",
+      "session": "main-field",
+      "revision": "BN-INF1",
+      "nm": 1490,
+      "tick": 100,
+      "power": -76,
+      "error": 3
+    },
+    {
+      "id": "N-b-main",
+      "channel": "N-17",
+      "endpoint": "b",
+      "session": "main-field",
+      "revision": "BN-INF1",
+      "nm": 1310,
+      "tick": 103,
+      "power": -76,
+      "error": 3
+    },
+    {
+      "id": "W-a-main",
+      "channel": "W-04",
+      "endpoint": "a",
+      "session": "main-field",
+      "revision": "BN-INF1",
+      "nm": 1490,
+      "tick": 108,
+      "power": -142,
+      "error": 3
+    },
+    {
+      "id": "W-b-main",
+      "channel": "W-04",
+      "endpoint": "b",
+      "session": "main-field",
+      "revision": "BN-INF1",
+      "nm": 1310,
+      "tick": 110,
+      "power": -169,
+      "error": 3
+    },
+    {
+      "id": "N-a-clash",
+      "channel": "N-17",
+      "endpoint": "a",
+      "session": "clash-field",
+      "revision": "BN-INF1",
+      "nm": 1490,
+      "tick": 200,
+      "power": -100,
+      "error": 3
+    },
+    {
+      "id": "N-b-clash",
+      "channel": "N-17",
+      "endpoint": "b",
+      "session": "clash-field",
+      "revision": "BN-INF1",
+      "nm": 1310,
+      "tick": 203,
+      "power": -122,
+      "error": 3
+    },
+    {
+      "id": "W-a-clash",
+      "channel": "W-04",
+      "endpoint": "a",
+      "session": "clash-field",
+      "revision": "BN-INF1",
+      "nm": 1490,
+      "tick": 208,
+      "power": -120,
+      "error": 3
+    },
+    {
+      "id": "W-b-clash",
+      "channel": "W-04",
+      "endpoint": "b",
+      "session": "clash-field",
+      "revision": "BN-INF1",
+      "nm": 1310,
+      "tick": 210,
+      "power": -150,
+      "error": 3
+    },
+    {
+      "id": "M-a-1",
+      "channel": "M-02",
+      "endpoint": "a",
+      "session": "m-field",
+      "revision": "BN-INF1",
+      "nm": 1550,
+      "tick": 300,
+      "power": -44,
+      "error": 3
+    },
+    {
+      "id": "M-b-1",
+      "channel": "M-02",
+      "endpoint": "b",
+      "session": "m-field",
+      "revision": "BN-INF1",
+      "nm": 1310,
+      "tick": 302,
+      "power": -50,
+      "error": 3
+    },
+    {
+      "id": "S-a-1",
+      "channel": "S-03",
+      "endpoint": "a",
+      "session": "s-field",
+      "revision": "BN-INF1",
+      "nm": 1550,
+      "tick": 310,
+      "power": -44,
+      "error": 3
+    },
+    {
+      "id": "S-b-1",
+      "channel": "S-03",
+      "endpoint": "b",
+      "session": "s-field",
+      "revision": "BN-INF1",
+      "nm": 1550,
+      "tick": 312,
+      "power": -48,
+      "error": 3
+    }
+  ]
+}

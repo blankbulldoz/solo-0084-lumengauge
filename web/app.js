@@ -3,13 +3,17 @@ import {$, parameters, selectOptions, announce} from './controls.js';
 import {showList,showInspection} from './views.js';
 import {setSegments,showTrial} from './trial.js';
 import {saveReceipt,showReceipt} from './receipt.js';
+import {initInference, setInferencePortfolio, runPreset} from './infer.js';
 let identity=null, portfolio=null, channel=null, serial=0;
 function run(operation){return async()=>{try{await operation();}catch(error){announce(error.message,true);}};}
-async function load(id,data){identity=id;portfolio=data;channel=data.channels[0].id;setSegments(data);
+async function loadInferDemo(){const result=await request('infer-demo',{});await load(result.id,result.portfolio);}
+async function load(id,data){identity=id;portfolio=data;channel=data.channels[0].id;setSegments(data);setInferencePortfolio(data);
   const list=await request('portfolios');selectOptions($('portfolio'),list,p=>p.id,p=>`${p.name} · ${p.revision}`,id);await refresh();}
 async function refresh(){const sequence=++serial;const params=parameters(identity);const selected=channel;const summary=await request('summary',params);if(sequence!==serial)return;
   const detail=summary.results.find(r=>r.channel===selected);showList(portfolio,summary,selected,id=>{channel=id;run(refresh)();});showInspection(detail,portfolio.channels.find(c=>c.id===selected));announce('已复核 '+portfolio.name+' · '+portfolio.revision);}
 $('example').onclick=run(async()=>{const result=await request('example',{});await load(result.id,result.portfolio);});
+$('infer-demo').onclick=run(async()=>{await loadInferDemo();await runPreset('overlap');});
+initInference(()=>identity, loadInferDemo);
 $('import').onchange=run(async()=>{const data=await readFile($('import'));if(data){const result=await request('import',data);await load(result.id,result.portfolio);}});
 $('portfolio').onchange=run(async()=>{const id=$('portfolio').value;await load(id,await request('open',{id}));});
 $('refresh').onclick=run(refresh);

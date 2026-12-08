@@ -36,6 +36,18 @@
 
 ## 接口
 
-本机回环 HTTP，JSON 路由前缀为 `/api/lumen/`。`portfolios` (GET) 返回清单索引。POST 路由 `example`、`import`、`open`、`inspect`、`summary`、`trial`、`receipt`、`verify` 分别载入样例、导入、打开、复核光路、汇总、替换演练、封存与复算交接。除 `example`、`import`、`open`、`verify` 外需传入 `id`、`as_of`、`max_skew`，`inspect` 还需 `channel`，`trial` 还需 `target`、`candidate`。错误响应使用 JSON。
+本机回环 HTTP，JSON 路由前缀为 `/api/lumen/`。`portfolios` (GET) 返回清单索引。POST 路由 `example`、`infer-demo`、`import`、`open`、`inspect`、`summary`、`trial`、`infer`、`receipt`、`verify` 分别载入标准样例、载入反推演示批次、导入、打开、复核光路、汇总、替换演练、损耗反推、封存与复算交接。除 `example`、`infer-demo`、`import`、`open`、`verify` 外需传入 `id`、`as_of`、`max_skew`，`inspect` 还需 `channel`，`trial` 还需 `target`、`candidate`，`infer` 还需 `target`、`nm`、`direction`（`ab`/`ba`）。错误响应使用 JSON。
+
+## 损耗反推（独立工具）
+
+针对北站、西站共用无源段等“厂家损耗谱不完整但已有现场读数”的器件，`inference.infer_loss` 提供只读反推，入口 `POST /api/lumen/infer`，页面底部“损耗反推工具”逐条呈现。
+
+- 输入为器件 `target`、核对波长 `nm`（整数 nm）、方向 `direction`、观察截止 `as_of` 与允许时差 `max_skew`；正向 `ab` 与反向 `ba` 分别查询，互不合并。
+- 候选证据为所有 `path` 引用该器件的光路；配对直接复用 `pairing.select` 的同配置、同清单修订、刻度截止与时差规则，方向 `ab` 取配对乙端读数、`ba` 取配对甲端读数。
+- 设发射模块发送区间 `T=[t0,t1]`、其余已知段在该波长方向损耗区间之和 `R=[r0,r1]`、接收读数误差区间 `O=[p-e,p+e]`，目标损耗为非负整数 `x`（十分之一 dB）。固定 `x` 的可能接收区间为 `[t0-r1-x, t1-r0-x]`，与 `O` 相交等价于 `x ≥ max(0, t0-r1-o1)` 且 `x ≤ t1-r0-o0`，即该光路的单条可行约束。
+- 以下情况该条证据标记 `excluded` 且不参与交集，并给出代码与中文原因：无有效双端配对（`no_pair`）、该方向发射波长不等于核对波长（`tx_wavelength`）、接收读数波长不等于核对波长（`reading_wave`）、其余任一段缺该波长方向谱（`missing_profile`，同时给出已归集部分与缺段编号）。约束自身为空记为 `self_conflict`。
+- 汇总状态：无引用光路 `no_reference`；有引用但零有效证据 `no_evidence`；仅一条 `single`（区间即该条约束，未经交集核对）；多条约束交集非空 `feasible`，`common_interval` 为共同可行区间；交集为空 `conflict`，返回 `conflict.pairs` 中每条冲突光路的各自约束、界定上下界的光路与间隔。
+- 清单中目标器件在该波长方向的声明谱作为 `declared_interval` 并列返回，并给出与共同区间的关系（包含、被包含、部分重叠、互斥、缺谱）。反推结果是“测得约束”，不规范化、不写库、不修改清单，也不调用 `qualification`；页面与结果均声明其不构成验收通过。
+- `examples/inference-demo.json` 以北站 N-17、西站 W-04 共用 PX/TR 的结构配合四个场景读数，支撑页面预设“重叠约束”（TR@1310 ab，截止 130，共同 [20,49]）、“互斥约束”（同条件截止 260 选用冲突批次，N [61,95] 与 W [1,54]，间隔 7 个十分之一 dB）与“缺数据证据”（TR@1550 ab 截止 400：中路读数波长不符、南站其余段缺 1550 谱、北路西路方向波长不符，零有效证据）。`verify_workflow infer` 对上述结论及内置批次的重叠、反向、缺谱、错波、无配对、未引用和只读不变性逐项断言。
 
 内置样例覆盖共用器件、两个方向不同波长、有效的同组读数、旧配置及未来读数、接收窗口过低与过高、缺观测。工作流验证使用真实服务入口与临时持久化；正式自动化测试留待下游建设。

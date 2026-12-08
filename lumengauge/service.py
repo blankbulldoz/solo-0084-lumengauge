@@ -4,6 +4,7 @@ from .inspection import inspect
 from .batch import summarize
 from .trial import conduct
 from .receipt import issue, verify
+from .inference import infer_loss
 
 
 class Workspace:
@@ -29,6 +30,10 @@ class Workspace:
 
     def trial(self, identity, target, candidate, as_of, max_skew):
         return conduct(self.get_portfolio(identity), target, candidate, as_of, max_skew)
+
+    def infer(self, identity, target, nm, direction, as_of, max_skew):
+        return infer_loss(Context(self.get_portfolio(identity)), target, nm,
+                          direction, as_of, max_skew)
 
     def issue(self, identity, as_of, max_skew):
         result = issue(self.get_portfolio(identity), as_of, max_skew)

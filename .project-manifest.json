@@ -48,6 +48,15 @@
       ]
     },
     {
+      "id": "inference",
+      "responsibility": "共用器件损耗独立反推与多光路约束交集",
+      "paths": [
+        "lumengauge/inference.py",
+        "web/infer.js",
+        "examples/inference-demo.json"
+      ]
+    },
+    {
       "id": "observations",
       "responsibility": "按时刻和配置配对现场读数",
       "paths": [
@@ -297,6 +306,27 @@
       "success": "空实例复算得到一致交接",
       "failure": "重新计算摘要但结果伪造仍被拒绝",
       "verification": "python3 -m lumengauge.verify_workflow verify"
+    },
+    {
+      "id": "infer",
+      "name": "器件损耗反推",
+      "entry": "POST /api/lumen/infer",
+      "module_ids": [
+        "inference",
+        "observations",
+        "catalog",
+        "webentry",
+        "workspace"
+      ],
+      "steps": [
+        "选择器件、波长、方向与观察截止条件",
+        "复用同配置双端配对并归集其余已知段损耗",
+        "反推单条非负约束并对多光路约束取交或报告冲突",
+        "逐条呈现测得约束与清单声明范围的区别"
+      ],
+      "success": "共用段多条光路约束重叠给出共同可行区间",
+      "failure": "约束无交集时给出冲突光路及各自约束，缺谱或错波证据明确排除",
+      "verification": "python3 -m lumengauge.verify_workflow infer"
     }
   ],
   "complexity": {
@@ -309,7 +339,8 @@
       "测量不确定性与接收窗口复核",
       "跨光路同器件引用与演练配置隔离",
       "完整原候选差异与失效读数",
-      "完整交接内容摘要和独立复算"
+      "完整交接内容摘要和独立复算",
+      "器件非负损耗反推、证据排除与多光路约束交集"
     ]
   }
 }
