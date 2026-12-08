@@ -1,8 +1,9 @@
-import {request, readFile} from './api.js';
+import {request, readFile, readFiles} from './api.js';
 import {$, parameters, selectOptions, announce} from './controls.js';
 import {showList,showInspection} from './views.js';
 import {setSegments,showTrial} from './trial.js';
 import {saveReceipt,showReceipt} from './receipt.js';
+import {keepConfluenceFiles,confluence} from './confluence.js';
 let identity=null, portfolio=null, channel=null, serial=0;
 function run(operation){return async()=>{try{await operation();}catch(error){announce(error.message,true);}};}
 async function load(id,data){identity=id;portfolio=data;channel=data.channels[0].id;setSegments(data);
@@ -16,4 +17,6 @@ $('refresh').onclick=run(refresh);
 $('trial').onclick=run(async()=>{const result=await request('trial',{...parameters(identity),target:$('target').value,candidate:JSON.parse($('candidate').value)});showTrial(result);announce('已完成器件替换演练');});
 $('receipt').onclick=run(async()=>{saveReceipt(await request('receipt',parameters(identity)));announce('已封存验收交接件');});
 $('verify').onchange=run(async()=>{const data=await readFile($('verify'));if(data){showReceipt(await request('verify',data));announce('交接件独立复算一致');}});
+$('confluence-files').onchange=run(async()=>{keepConfluenceFiles(await readFiles($('confluence-files')));});
+$('confluence').onclick=run(async()=>{await confluence();announce('合流复核完成，新交接件已封存');});
 run(async()=>{const list=await request('portfolios');selectOptions($('portfolio'),list,p=>p.id,p=>p.name);if(list.length)await load(list[0].id,await request('open',{id:list[0].id}));else {const result=await request('example',{});await load(result.id,result.portfolio);}})();

@@ -12,3 +12,8 @@ export async function readFile(input) {
   try { return JSON.parse(await file.text()); }
   finally { input.value = ''; }
 }
+export async function readFiles(input) {
+  const files = [...input.files];
+  input.value = '';
+  return Promise.all(files.map(file => file.text().then(text => JSON.parse(text))));
+}

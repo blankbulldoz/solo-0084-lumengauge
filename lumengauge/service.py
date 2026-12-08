@@ -4,6 +4,7 @@ from .inspection import inspect
 from .batch import summarize
 from .trial import conduct
 from .receipt import issue, verify
+from .confluence import merge
 
 
 class Workspace:
@@ -38,4 +39,10 @@ class Workspace:
     def verify(self, receipt):
         result = verify(receipt)
         self.store.put('receipts', result)
+        return result
+
+    def confluence(self, receipts, as_of, max_skew):
+        result = merge(receipts, as_of, max_skew)
+        if result['state'] == 'merged':
+            self.store.put('receipts', result['receipt'])
         return result

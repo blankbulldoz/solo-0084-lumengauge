@@ -9,7 +9,7 @@ from .service import Workspace
 
 WEB = Path(__file__).resolve().parents[1] / 'web'
 ASSETS = {'/': ('index.html', 'text/html'), '/styles.css': ('styles.css', 'text/css'),
-          **{f'/{name}.js': (f'{name}.js', 'text/javascript') for name in ('app', 'api', 'controls', 'views', 'format', 'trial', 'receipt')}}
+          **{f'/{name}.js': (f'{name}.js', 'text/javascript') for name in ('app', 'api', 'controls', 'views', 'format', 'trial', 'receipt', 'confluence')}}
 
 
 def handler(workspace):

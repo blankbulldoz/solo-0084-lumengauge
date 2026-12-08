@@ -83,6 +83,80 @@ def verify(workflow):
             if workflow == 'trial':
                 return {'affected': [x['channel'] for x in result['affected']], 'untouched': result['untouched']}
             return {'north': north['delta'], 'west': next(x for x in result['affected'] if x['channel'] == 'W-04')['delta']}
+        if workflow == 'confluence':
+            # 同配置分端采集：两组各自只持有本端读数，单独封存均无通过
+            team_a, team_b = deepcopy(data), deepcopy(data)
+            team_a['readings'] = [row for row in data['readings'] if row['endpoint'] == 'a']
+            team_b['readings'] = [row for row in data['readings'] if row['endpoint'] == 'b']
+            receipt_a = work.issue(work.import_portfolio(team_a)['id'], 120, 10)
+            receipt_b = work.issue(work.import_portfolio(team_b)['id'], 120, 10)
+            assert receipt_a['body']['report']['counts']['accept'] == 0
+            assert receipt_b['body']['report']['counts']['accept'] == 0
+            result = work.confluence([receipt_b, receipt_a], 120, 10)
+            assert result['state'] == 'merged' and not result['duplicates']
+            assert result['report']['counts'] == {'accept': 1, 'review': 0, 'reject': 2}
+            north = next(row for row in result['transitions'] if row['channel'] == 'N-17')
+            assert north['shift'] == 'completed' and {row['state'] for row in north['before']} == {'review'}
+            east = next(row for row in result['transitions'] if row['channel'] == 'E-28')
+            assert east['shift'] == 'pending'
+            merged = result['receipt']
+            assert work.store.get('receipts', merged['digest']) == merged
+            # 合流交接件在独立实例复算一致；旧版本单份交接复算行为不变
+            other = Workspace(Store(Path(directory) / 'another.sqlite'))
+            assert other.verify(merged) == merged
+            assert other.verify(receipt_a) == receipt_a
+            # 重复一致证据：两端读数在双方交接件中内容相同，合流去重并记录来源
+            shared = [row for row in data['readings'] if row['id'] in ('N-a-1', 'N-b-1')]
+            team_c, team_d = deepcopy(team_a), deepcopy(team_b)
+            team_c['readings'] += deepcopy([row for row in shared if row['endpoint'] == 'b'])
+            team_d['readings'] += deepcopy([row for row in shared if row['endpoint'] == 'a'])
+            receipt_c = work.issue(work.import_portfolio(team_c)['id'], 120, 10)
+            receipt_d = work.issue(work.import_portfolio(team_d)['id'], 120, 10)
+            again = work.confluence([receipt_c, receipt_d], 120, 10)
+            assert again['state'] == 'merged'
+            assert again['portfolio'] == result['portfolio'] and again['report'] == result['report']
+            assert sorted(row['id'] for row in again['duplicates']) == ['N-a-1', 'N-b-1']
+            assert all(len(row['sources']) == 2 for row in again['duplicates'])
+            # 重复读数编号内容不同：列出来源，不靠导入顺序覆盖
+            team_e = deepcopy(team_a)
+            clash = deepcopy(next(row for row in data['readings'] if row['id'] == 'N-b-1'))
+            clash['power'] += 5
+            team_e['readings'].append(clash)
+            receipt_e = work.issue(work.import_portfolio(team_e)['id'], 120, 10)
+            denied = work.confluence([receipt_e, receipt_b], 120, 10)
+            assert denied['state'] == 'conflict'
+            hit = next(row for row in denied['conflicts'] if row['kind'] == '重复读数编号')
+            assert hit['id'] == 'N-b-1' and len(hit['occurrences']) == 2
+            assert {row['reading']['power'] for row in hit['occurrences']} == {-80, -75}
+            # 同组同刻同端点不同观测：同样列为冲突
+            team_f = deepcopy(team_a)
+            twin = deepcopy(clash)
+            twin['id'] = 'N-b-9'
+            team_f['readings'].append(twin)
+            receipt_f = work.issue(work.import_portfolio(team_f)['id'], 120, 10)
+            denied = work.confluence([receipt_f, receipt_b], 120, 10)
+            assert denied['state'] == 'conflict'
+            hit = next(row for row in denied['conflicts'] if row['kind'] == '同组同刻同端点')
+            assert hit['position'] == {'channel': 'N-17', 'session': 'rack-main', 'revision': 'BN-R3',
+                                       'endpoint': 'b', 'tick': 103}
+            # 光谱内容不相容：同编号器件损耗谱不同，列出具体字段差异
+            drift = deepcopy(team_b)
+            next(row for row in drift['segments'] if row['id'] == 'TR')['profiles'][0]['ab'] = [28, 37]
+            receipt_g = work.issue(work.import_portfolio(drift)['id'], 120, 10)
+            denied = work.confluence([receipt_a, receipt_g], 120, 10)
+            assert denied['state'] == 'incompatible'
+            diff = next(row for row in denied['differences']
+                        if row['kind'] == '器件' and row['id'] == 'TR' and row['field'] == 'profiles')
+            assert len(diff['values']) == 2 and {row['source'] for row in diff['values']} == {
+                receipt_a['digest'], receipt_g['digest']}
+            return {'merged_digest': merged['digest'],
+                    'counts': result['report']['counts'],
+                    'completed': [row['channel'] for row in result['transitions'] if row['shift'] == 'completed'],
+                    'pending': [row['channel'] for row in result['transitions'] if row['shift'] == 'pending'],
+                    'duplicates': [row['id'] for row in again['duplicates']],
+                    'id_conflict': 'rejected', 'position_conflict': 'rejected',
+                    'spectrum_drift': '器件 TR profiles 差异已列出',
+                    'legacy_single': 'verified'}
         if workflow in ('receipt', 'verify'):
             record = work.issue(identity, 120, 10)
             assert work.store.get('receipts', record['digest']) == record
