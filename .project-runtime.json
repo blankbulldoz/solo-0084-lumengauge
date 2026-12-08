@@ -27,6 +27,10 @@
       "command": "python3 -m lumengauge.verify_workflow pair"
     },
     {
+      "workflow_id": "evidence",
+      "command": "python3 -m lumengauge.verify_workflow evidence"
+    },
+    {
       "workflow_id": "reconcile",
       "command": "python3 -m lumengauge.verify_workflow reconcile"
     },

@@ -165,6 +165,26 @@
       "verification": "python3 -m lumengauge.verify_workflow pair"
     },
     {
+      "id": "evidence",
+      "name": "证据优先双端复核",
+      "entry": "POST /api/lumen/inspect",
+      "module_ids": [
+        "workspace",
+        "catalog",
+        "observations",
+        "qualification",
+        "archive"
+      ],
+      "steps": [
+        "在同配置、同光路、同组、截止时刻与允许时差约束内枚举完整配对",
+        "优先双端波长正确、误差合格且仍在新鲜期内的完整配对，不跨组拼对",
+        "无合格配对时列出各端有效性、落选理由与仅供参考的观测"
+      ],
+      "success": "跳过含错误波长的最新组，回退到较早合格完整组",
+      "failure": "无合格完整配对时保持待复核或维持不通过结论",
+      "verification": "python3 -m lumengauge.verify_workflow evidence"
+    },
+    {
       "id": "reconcile",
       "name": "观测与预测复核",
       "entry": "POST /api/lumen/inspect",

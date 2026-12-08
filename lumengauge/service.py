@@ -4,6 +4,7 @@ from .inspection import inspect
 from .batch import summarize
 from .trial import conduct
 from .receipt import issue, verify
+from .pairing import policy, DEFAULT_FRESHNESS, DEFAULT_MAX_ERROR
 
 
 class Workspace:
@@ -21,17 +22,23 @@ class Workspace:
         return [{'id': key, 'name': body['name'], 'revision': body['revision'], 'channels': len(body['channels'])}
                 for key, body in self.store.list('portfolios')]
 
-    def inspect(self, identity, channel, as_of, max_skew):
-        return inspect(Context(self.get_portfolio(identity)), channel, as_of, max_skew)
+    @staticmethod
+    def rule(body):
+        return policy(**{'mode': body.get('mode', 'time'),
+                         'freshness': body.get('freshness', DEFAULT_FRESHNESS),
+                         'max_error': body.get('max_error', DEFAULT_MAX_ERROR)})
 
-    def summary(self, identity, as_of, max_skew):
-        return summarize(self.get_portfolio(identity), as_of, max_skew)
+    def inspect(self, identity, channel, as_of, max_skew, rule=None):
+        return inspect(Context(self.get_portfolio(identity)), channel, as_of, max_skew, rule)
 
-    def trial(self, identity, target, candidate, as_of, max_skew):
-        return conduct(self.get_portfolio(identity), target, candidate, as_of, max_skew)
+    def summary(self, identity, as_of, max_skew, rule=None):
+        return summarize(self.get_portfolio(identity), as_of, max_skew, rule)
 
-    def issue(self, identity, as_of, max_skew):
-        result = issue(self.get_portfolio(identity), as_of, max_skew)
+    def trial(self, identity, target, candidate, as_of, max_skew, rule=None):
+        return conduct(self.get_portfolio(identity), target, candidate, as_of, max_skew, rule)
+
+    def issue(self, identity, as_of, max_skew, rule=None):
+        result = issue(self.get_portfolio(identity), as_of, max_skew, rule)
         self.store.put('receipts', result)
         return result
 

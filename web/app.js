@@ -13,6 +13,11 @@ $('example').onclick=run(async()=>{const result=await request('example',{});awai
 $('import').onchange=run(async()=>{const data=await readFile($('import'));if(data){const result=await request('import',data);await load(result.id,result.portfolio);}});
 $('portfolio').onchange=run(async()=>{const id=$('portfolio').value;await load(id,await request('open',{id}));});
 $('refresh').onclick=run(refresh);
+$('mode').onchange=()=>{
+  const evidence = $('mode').value === 'evidence';
+  $('freshness').disabled = !evidence;
+  $('maxerror').disabled = !evidence;
+};
 $('trial').onclick=run(async()=>{const result=await request('trial',{...parameters(identity),target:$('target').value,candidate:JSON.parse($('candidate').value)});showTrial(result);announce('已完成器件替换演练');});
 $('receipt').onclick=run(async()=>{saveReceipt(await request('receipt',parameters(identity)));announce('已封存验收交接件');});
 $('verify').onchange=run(async()=>{const data=await readFile($('verify'));if(data){showReceipt(await request('verify',data));announce('交接件独立复算一致');}});

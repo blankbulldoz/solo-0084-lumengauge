@@ -15,7 +15,7 @@ python3 -m lumengauge.server
 ## 操作
 
 1. 载入演示光路或导入符合 `examples/commission.json` 结构的 JSON 清单。
-2. 调整观察截至刻度及双端允许时间差，点击复核清单。选择光路查看甲乙两方向的余量、接收区间、实测及损耗账。
+2. 调整观察截至刻度及双端允许时间差，选择复核模式后点击复核清单。`时间优先`（默认，保持现行行为）选最新同组完整配对；正式验收可切换 `证据优先`，设置现场读数新鲜期与可接受仪表误差界，系统将跳过波长错误、误差超界或超期的最新组，回退到同组、同配置、同光路下较早的合格完整配对，并在无合格配对时列出各端有效性、落选理由和仅供参考的观测。选择光路查看甲乙两方向的余量、接收区间、实测及损耗账。
 3. 选择器件并编辑候选损耗谱，执行替换演练，观察共用器件带来的多光路变化。
 4. 封存并下载交接件。任何独立实例可导入交接件，使用其包含的清单与参数复算并校验完整结果。
 
@@ -29,6 +29,7 @@ python3 -m lumengauge.verify_workflow intake
 python3 -m lumengauge.verify_workflow budget
 python3 -m lumengauge.verify_workflow direction
 python3 -m lumengauge.verify_workflow pair
+python3 -m lumengauge.verify_workflow evidence
 python3 -m lumengauge.verify_workflow reconcile
 python3 -m lumengauge.verify_workflow qualification
 python3 -m lumengauge.verify_workflow segments

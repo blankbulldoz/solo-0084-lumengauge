@@ -319,6 +319,39 @@
       "error": 3
     },
     {
+      "id": "N-a-fix",
+      "channel": "N-17",
+      "endpoint": "a",
+      "session": "rack-fix",
+      "revision": "BN-R3",
+      "nm": 1490,
+      "tick": 160,
+      "power": -74,
+      "error": 3
+    },
+    {
+      "id": "N-b-fix",
+      "channel": "N-17",
+      "endpoint": "b",
+      "session": "rack-fix",
+      "revision": "BN-R3",
+      "nm": 1550,
+      "tick": 162,
+      "power": -76,
+      "error": 3
+    },
+    {
+      "id": "N-a-solo",
+      "channel": "N-17",
+      "endpoint": "a",
+      "session": "rack-solo",
+      "revision": "BN-R3",
+      "nm": 1490,
+      "tick": 175,
+      "power": -72,
+      "error": 3
+    },
+    {
       "id": "W-a-1",
       "channel": "W-04",
       "endpoint": "a",

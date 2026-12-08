@@ -5,5 +5,7 @@ export function saveReceipt(result) {
   showReceipt(result,'已封存');
 }
 export function showReceipt(result, label='复算一致') {
-  $('receipt-result').textContent=label+' · '+result.digest.slice(0,12)+' · 光路 '+result.body.report.results.length+' 条';
+  const body = result.body;
+  const mode = body.mode === 'evidence' ? '证据优先' : '时间优先';
+  $('receipt-result').textContent=label+' · '+result.digest.slice(0,12)+' · 光路 '+body.report.results.length+' 条 · '+mode;
 }

@@ -19,6 +19,9 @@ def verify(workflow):
         identity = imported['id']
         def detail(channel='N-17', tick=120, skew=10):
             return work.inspect(identity, channel, tick, skew)
+        def evidence(channel='N-17', tick=180, skew=30, freshness=60, max_error=5):
+            return work.inspect(identity, channel, tick, skew,
+                                {'mode': 'evidence', 'freshness': freshness, 'max_error': max_error})
         if workflow == 'intake':
             shuffled = deepcopy(data)
             shuffled['channels'].reverse()
@@ -53,6 +56,49 @@ def verify(workflow):
             assert detail(skew=2)['pair']['state'] == 'unpaired'
             assert detail(tick=150, skew=30)['pair']['session'] == 'rack-late'
             return pair
+        if workflow == 'evidence':
+            # 默认时间优先保持稳定：含错误波长的新组仍被选中，仅产生待核实证据
+            timed = work.inspect(identity, 'N-17', 180, 30)
+            assert timed['mode'] == 'time' and timed['pair']['session'] == 'rack-fix'
+            assert timed['pair'].get('candidates') is None
+            assert timed['evidence']['state'] == 'incomplete'
+            assert timed['qualification']['state'] == 'review'
+            # 证据优先：跳过含错误波长的最新组，回退到双端波长正确、误差合格且
+            # 仍在新鲜期内的较早完整组；不与更晚的单端不同组读数拼对
+            picked = evidence()
+            assert picked['pair']['state'] == 'paired' and picked['pair']['session'] == 'rack-late'
+            assert picked['evidence']['state'] == 'consistent'
+            assert picked['qualification']['state'] == 'accept'
+            fix = next(item for item in picked['pair']['candidates'] if item['session'] == 'rack-fix')
+            assert not fix['eligible'] and fix['reasons']['b'] == ['wrong_wave']
+            solo = next(row for row in picked['pair']['observations'] if row['id'] == 'N-a-solo')
+            assert solo['valid'] and solo['session_reason'] == 'single_end' and not solo['usable']
+            # 候选只来自完整组，单端组 rack-solo 永远不会与其他组拼成配对
+            assert {item['session'] for item in picked['pair']['candidates']} == {
+                'rack-main', 'rack-late', 'rack-fix'}
+            # 新鲜期收严：旧合格组也超期，没有任何合格完整配对，保持待复核并列出落选理由
+            stale = evidence(freshness=30)
+            assert stale['pair']['state'] == 'unpaired'
+            assert stale['qualification']['state'] == 'review'
+            late_a = next(row for row in stale['pair']['observations'] if row['id'] == 'N-a-2')
+            assert late_a['reasons'] == ['stale'] and not late_a['valid']
+            # 误差界收严：仪表误差 3 超过界值 2，全部只能作为参考观测
+            tight_error = evidence(max_error=2)
+            assert tight_error['pair']['state'] == 'unpaired'
+            assert all('error_over' in row['reasons'] for row in tight_error['pair']['observations'])
+            # 同模式下清单汇总与单光路复核结论一致
+            summary = work.summary(identity, 180, 30,
+                                   {'mode': 'evidence', 'freshness': 60, 'max_error': 5})
+            north = next(row for row in summary['results'] if row['channel'] == 'N-17')
+            assert north['pair']['session'] == 'rack-late' and north['qualification']['state'] == 'accept'
+            # 证据优先参数进入 v2 交接件，且可独立复算
+            record = work.issue(identity, 180, 30, {'mode': 'evidence', 'freshness': 60, 'max_error': 5})
+            assert record['body']['version'] == 2
+            other = Workspace(Store(Path(directory) / 'evidence.sqlite'))
+            assert other.verify(record) == record
+            return {'mode': picked['mode'], 'selected': picked['pair']['session'],
+                    'excluded_fix': fix['reasons'], 'stale_pair': stale['pair']['state'],
+                    'counts': summary['counts'], 'receipt': record['digest']}
         if workflow == 'reconcile':
             good, bad = detail()['evidence'], detail('W-04')['evidence']
             assert good['state'] == 'consistent' and bad['state'] == 'conflict'

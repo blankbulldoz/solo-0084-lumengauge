@@ -15,11 +15,13 @@ def route_request(workspace, method, path, body):
     if method == 'POST' and path == '/api/lumen/open':
         return workspace.get_portfolio(body['id'])
     if method == 'POST' and path == '/api/lumen/inspect':
-        return workspace.inspect(body['id'], body['channel'], body['as_of'], body['max_skew'])
+        return workspace.inspect(body['id'], body['channel'], body['as_of'], body['max_skew'],
+                                 workspace.rule(body))
     if method == 'POST' and path == '/api/lumen/summary':
-        return workspace.summary(body['id'], body['as_of'], body['max_skew'])
+        return workspace.summary(body['id'], body['as_of'], body['max_skew'], workspace.rule(body))
     if method == 'POST' and path == '/api/lumen/trial':
-        return workspace.trial(body['id'], body['target'], body['candidate'], body['as_of'], body['max_skew'])
+        return workspace.trial(body['id'], body['target'], body['candidate'],
+                               body['as_of'], body['max_skew'], workspace.rule(body))
     if method == 'POST' and path == '/api/lumen/receipt':
-        return workspace.issue(body['id'], body['as_of'], body['max_skew'])
+        return workspace.issue(body['id'], body['as_of'], body['max_skew'], workspace.rule(body))
     raise LookupError('接口不存在')
