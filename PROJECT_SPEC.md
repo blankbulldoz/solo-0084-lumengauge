@@ -22,6 +22,10 @@
 
 替换演练接收已知器件编号和完整候选损耗谱，创建新的演练配置身份。工作台只重算引用该器件的光路、保留方向边界的变化和原验收结果，以及未受影响光路编号。演练配置与旧读数配置不同；候选未取得新读数时不能继承原验收。演练不修改源清单。交接件包含规范化清单、观察截止及允许时差、完整汇总结果和内容摘要。复算端须检查版本及摘要，再执行与原端相同的领域计算并逐项比较完整内容；成功后收存交接件。
 
+## 多器件选型
+
+选型接收若干器件位置、每位置的有限候选损耗谱与费用（保留原器件恒为免费选项）、本次必须满足的光路、总费用上限与所需验收储备。同一器件只允许出现在一个位置，其选择作用于所有引用它的光路。工作台枚举有限组合：必须光路两个方向均须波长匹配、损耗谱完整、预测区间落入接收上下窗且双边余量达到验收储备才可行，缺谱不能作为可行。可行组合按总费用最低、实际替换最少、输入顺序取确定结果。返回方案与原配置的双向对比、更便宜但被否决的组合数，以及其他引用被换器件光路的状态风险；选型只承诺理论预算，不继承原实测通过状态。无可行方案时返回最接近可行的候选及其未满足约束，并区分费用限制（功率达标组合的最低费用超出上限）与方向功率约束（任何组合均无法满足）。选型不修改源清单。
+
 ## 责任边界
 
 | 责任 | 事实和消费者 |
@@ -30,12 +34,12 @@
 | 功率区间 | `intervals`、`contributions`、`budget`、`margins` 根据方向和波长选择损耗并解释储备 |
 | 测量配对 | `pairing` 按刻度和现场配置选择读数，`measurement`、`evidence` 关联双向预算 |
 | 验收 | `inspection`、`qualification`、`batch` 汇集互相依赖的预算、实测证据和光路状态 |
-| 演练 | `replacements`、`trial`、`delta` 隔离候选配置并归集所有受影响光路 |
+| 演练 | `replacements`、`trial`、`delta`、`selection` 隔离候选配置、归集受影响光路并搜索最低费用选型 |
 | 交接 | `receipt`、`identity`、`storage` 封存、复算及持久化规范内容 |
 | Web | `service`、`http_routes`、`server` 组合生产入口；浏览器呈现双向区间、损耗账、观测、演练及交接 |
 
 ## 接口
 
-本机回环 HTTP，JSON 路由前缀为 `/api/lumen/`。`portfolios` (GET) 返回清单索引。POST 路由 `example`、`import`、`open`、`inspect`、`summary`、`trial`、`receipt`、`verify` 分别载入样例、导入、打开、复核光路、汇总、替换演练、封存与复算交接。除 `example`、`import`、`open`、`verify` 外需传入 `id`、`as_of`、`max_skew`，`inspect` 还需 `channel`，`trial` 还需 `target`、`candidate`。错误响应使用 JSON。
+本机回环 HTTP，JSON 路由前缀为 `/api/lumen/`。`portfolios` (GET) 返回清单索引。POST 路由 `example`、`import`、`open`、`inspect`、`summary`、`trial`、`select`、`receipt`、`verify` 分别载入样例、导入、打开、复核光路、汇总、替换演练、多器件选型、封存与复算交接。`inspect`、`summary`、`trial`、`receipt` 需传入 `id`、`as_of`、`max_skew`，`inspect` 还需 `channel`，`trial` 还需 `target`、`candidate`；`select` 需传入 `id`、`required`、`cost_limit`、`reserve`、`positions`。错误响应使用 JSON。
 
 内置样例覆盖共用器件、两个方向不同波长、有效的同组读数、旧配置及未来读数、接收窗口过低与过高、缺观测。工作流验证使用真实服务入口与临时持久化；正式自动化测试留待下游建设。

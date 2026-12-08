@@ -3,6 +3,7 @@ from .context import Context
 from .inspection import inspect
 from .batch import summarize
 from .trial import conduct
+from .selection import solve
 from .receipt import issue, verify
 
 
@@ -29,6 +30,9 @@ class Workspace:
 
     def trial(self, identity, target, candidate, as_of, max_skew):
         return conduct(self.get_portfolio(identity), target, candidate, as_of, max_skew)
+
+    def select(self, identity, required, cost_limit, reserve, positions):
+        return solve(self.get_portfolio(identity), required, cost_limit, reserve, positions)
 
     def issue(self, identity, as_of, max_skew):
         result = issue(self.get_portfolio(identity), as_of, max_skew)
